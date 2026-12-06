@@ -1,0 +1,85 @@
+% !TeX program = xelatex
+% 编译方法见 README.md；章节文件中不要重复添加 document 环境。
+\documentclass[UTF8,a4paper,zihao=-4,fontset=fandol]{ctexart}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{booktabs,tabularx}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={量子流体力学课程报告}}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single,
+  numbers=left,numberstyle=\tiny,columns=fullflexible,
+  keepspaces=true,showstringspaces=false}
+\setlength{\parindent}{2em}
+\linespread{1.25}
+
+% ===== 封面信息：请按实际情况填写 =====
+\newcommand{\ReportTitle}{量子流体力学课程报告}
+\newcommand{\ReportSubtitle}{非定常流动的量子模拟：理论、复现与拓展}
+\newcommand{\CourseName}{课程名称（待填写）}
+\newcommand{\TeacherName}{任课教师（待填写）}
+\newcommand{\GroupName}{小组名称（待填写）}
+\newcommand{\SubmitDate}{\today}
+
+\begin{document}
+\begin{titlepage}
+  \centering
+  \vspace*{1.5cm}
+  {\Large \CourseName\par}
+  \vspace{1.5cm}
+  {\Huge\bfseries \ReportTitle\par}
+  \vspace{0.6cm}
+  {\Large \ReportSubtitle\par}
+  \vspace{1.3cm}
+  {\large \GroupName\par}
+  \vspace{0.6cm}
+  \begin{tabular}{ccc}
+    \toprule
+    成员 & 姓名 & 学号 \\
+    \midrule
+    A & 待填写 & 待填写 \\
+    B & 待填写 & 待填写 \\
+    C & 待填写 & 待填写 \\
+    D & 待填写 & 待填写 \\
+    E & 待填写 & 待填写 \\
+    \bottomrule
+  \end{tabular}
+  \vfill
+  {\large 任课教师：\TeacherName\par}
+  \vspace{0.5cm}
+  {\large \SubmitDate\par}
+\end{titlepage}
+
+\pagenumbering{Roman}
+\begin{abstract}
+% 最后由全组根据实际完成的工作填写摘要，不预填结果。
+\noindent\textbf{关键词：}量子流体力学；量子模拟；数值复现
+\end{abstract}
+\clearpage
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\input{sections/01_introduction}           % A
+\input{sections/02_theoretical_framework}  % A
+\input{sections/03_quantum_algorithm}      % B
+\input{sections/04_diverging_flow}         % C
+\input{sections/05_decaying_vortex}        % D
+\input{sections/06_extended_application}   % E
+\input{sections/07_conclusion}             % A、B
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{参考文献}
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+\clearpage
+\appendix
+\input{sections/appendix}                  % E 汇总，全员核对
+\end{document}
