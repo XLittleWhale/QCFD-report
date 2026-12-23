@@ -2,3 +2,16 @@
 __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
+.venv/
+/temp/
+/QCFD_report.pdf
+*.aux
+*.blg
+*.bbl
+*.log
+*.out
+*.nav
+*.snm
+*.toc
+*.xdv
+*.synctex.gz

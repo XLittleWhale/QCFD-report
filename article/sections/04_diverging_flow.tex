@@ -1,12 +1,90 @@
-% 负责人：成员 C；仅填写本章节内容。
-\section{二维扩散流复现}
+\clearpage
+\section{二维发散势流}
 \label{sec:04_diverging_flow}
 
-\subsection{问题设置与初始条件}
-% TODO：待填写。
+\subsection{高斯波包的展宽}
 
-\subsection{模拟方法与参数}
-% TODO：待填写。
+原文图~2 考察一条沿 $x$ 方向运动的高密度带如何沿 $y$ 方向展宽。给定初始速度 $\vel_0=(1,0)$，取线性相位 $S_0=x$。在作者公开数据的归一化约定下，
+\begin{equation}
+  \rho_0=\frac{e^{-y^2}}{\mathcal Z},\qquad
+  \psi_0=\frac{e^{-y^2/2}e^{\ii x}}{\sqrt{\mathcal Z}},\qquad
+  \mathcal Z=\sum_{k,\ell} e^{-y_\ell^2}.
+  \label{eq:gaussian}
+\end{equation}
+原文正文将波函数包络写为 $e^{-y^2}$。本文按公开初始密度取平方根，振幅包络为 $e^{-y^2/2}$，对应 $W_1=1$。作者采用 CPFlow 将初态制备综合为单比特门和近邻 CZ 门，深度为 13。本组分别执行三个目标时刻的公开电路。
 
-\subsection{结果对比与误差分析}
-% TODO：待填写。
+初始横向动量密度处处为零，但横向加速度并不为零。由式~\eqref{eq:a_phase} 和式~\eqref{eq:a_potential_momentum}，在周期接缝以外有
+\begin{equation}
+ Q_0=-\frac{\partial_y^2\sqrt{\rho_0}}{2\sqrt{\rho_0}}=\frac{1-y^2}{2},\qquad
+ \left.\material u_y\right|_{t=0}=-\partial_y Q_0=y .
+ \label{eq:gaussian-accel}
+\end{equation}
+中心线上下两侧的流体分别向正、负 $y$ 方向加速。密度带的展宽源于量子势驱动的横向输运。
+
+\subsection{密度场与流线}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.87\linewidth]{diverging_fields.pdf}
+  \caption{发散势流的密度与流线。上排为本组无噪声电路模拟，下排为原文芯片实测。底色表示密度，箭头表示动量方向，流线深浅表示动量密度的大小。}
+  \label{fig:c-fields}
+\end{figure}
+
+图~\ref{fig:c-fields} 中，流线由近似平行转为向两侧张开。无噪声模拟的格点密度之和保持为 1，而密度峰值至 $t=\pi/2$ 已降低约 $47\%$，表明质量从高密度带中心向两侧重新分布。芯片实测还呈现沿流向的起伏，原作者将其中的条纹状偏差主要归因于量子门误差~\cite{meng2024unsteady}。
+
+\subsection{流向平均剖面}
+
+理想流场沿 $x$ 均匀。为提取密度带的横向结构，对每个 $y_\ell$ 处的 32 个格点取流向平均，
+\begin{equation}
+  \langle f\rangle_x(y_\ell,t)=\frac1N\sum_{k=0}^{N-1}f(x_k,y_\ell,t),\qquad
+  f\in\{\rho,J_x,J_y\}.
+  \label{eq:x-mean}
+\end{equation}
+沿 $x$ 平均保留了理想解的全部横向结构，同时削弱沿流向正负相消的扰动。图~\ref{fig:c-profiles} 先对每次芯片实验作流向平均，再统计五次实验的均值与样本标准差。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.99\linewidth]{diverging_profiles.pdf}
+  \caption{密度与动量密度的流向平均剖面。各列依次为 $\rho,J_x,J_y$，各行对应三个时刻。实线为无噪声电路模拟，虚线为作者理想解，黑点与误差棒为芯片实验的均值和样本标准差。}
+  \label{fig:c-profiles}
+\end{figure}
+
+图~\ref{fig:c-profiles} 前两列中，密度与纵向动量密度的峰值同步降低，剖面逐渐展宽。由于相位在 $x$ 方向始终对应单一行波，连续模型的 $u_x$ 保持为 1。对该行波作中心差分后，数值速度为 $\sin h/h\simeq0.994$，故两条剖面的形状相同，幅值略有差别。
+
+横向输运的方向由第三列给出。初始时理想解的 $J_y$ 处处为零，随后中心线上方出现正峰，下方出现负峰，与式~\eqref{eq:gaussian-accel} 预测的加速度方向一致。芯片实测也能分辨出这对异号峰。
+
+平均前后的误差差异反映了偏差沿流向的分布。以芯片实测的 $J_y$ 相对理想解的均方根误差为例，$t=\pi/4$ 时，全场误差为 $3.29\times10^{-4}$，平均剖面误差为 $2.54\times10^{-4}$。初始时两者分别为 $5.64\times10^{-4}$ 和 $5.49\times10^{-4}$，说明初始误差主要集中在沿流向平均后仍保留的部分。
+
+\subsection{逐点误差分析}
+
+合并三个时刻的格点数据，分别计算芯片实测与作者理想解的 Pearson 相关系数。每个物理量包含 $3\times1024=3072$ 对读数。图~\ref{fig:c-scatter} 的横轴和纵轴分别为同一格点、同一时刻的理想值与实测值。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.97\linewidth]{diverging_scatter.pdf}
+  \caption{将三个时刻的 $3072$ 对格点数据合并，比较作者理想解与芯片实测。虚线表示两者相等，亮色表示散点密集，$r$ 为 Pearson 相关系数。}
+  \label{fig:c-scatter}
+\end{figure}
+
+芯片实测对横向输运方向和局部强度的分辨能力有明显差异。图~\ref{fig:c-scatter} 中，$\rho$ 和 $J_x$ 的相关系数分别为 $0.954$ 和 $0.905$，$J_y$ 的相关系数为 $0.607$。初始时理想解的 $J_y$ 处处为零，纵轴上仍有一列散开的测量值。这部分偏差在横向输运建立之前就已出现。
+
+\par\medskip
+
+先考察电路综合对流场的影响。表~\ref{tab:c-errors} 中，无噪声电路相对理想解的最大密度误差均低于同期理想密度峰值的 $0.8\%$。初始 $J_y$ 的最大绝对误差仅为 $2.90\times10^{-6}$，远小于同期芯片实测的均方根误差。
+
+\begin{table}[H]
+  \centering
+  \caption{无噪声电路相对理想解的最大绝对误差。中间三列以 $10^{-5}$ 为单位，末列以同一时刻的理想密度峰值归一化。}
+  \label{tab:c-errors}
+  \begin{tabular}{ccccc}
+    \toprule
+    $t$ & $\max|\Delta\rho|$ & $\max|\Delta J_x|$ & $\max|\Delta J_y|$ & $\max|\Delta\rho|/\max\rho_{\rm ideal}$ \\
+    \midrule
+    $0$     & 1.134 & 1.127 & 0.290 & $0.33\%$ \\
+    $\pi/4$ & 1.133 & 1.762 & 1.909 & $0.42\%$ \\
+    $\pi/2$ & 1.439 & 1.441 & 1.166 & $0.78\%$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+再固定电路末态考察计数波动。在 $t=\pi/4$ 对每个测量基模拟采样 $10^5$ 次，$\rho,J_x,J_y$ 相对精确期望值的全场均方根误差分别为 $1.07\times10^{-4}$、$2.61\times10^{-4}$ 和 $2.40\times10^{-4}$。两个动量分量的绝对误差相近，同样大小的波动在较弱的横向信号中所占比例更大。这有助于解释为何平均剖面能分辨向外输运，横向动量的逐点相关性却较低。

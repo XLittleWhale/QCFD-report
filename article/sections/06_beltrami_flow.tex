@@ -1,0 +1,316 @@
+\clearpage
+\section{Beltrami 初态的可压缩演化}
+\label{sec:06_extended_application}
+
+\subsection{初态的螺旋度约束}
+
+前两例中速度均在平面内，故 $\vel\cdot\vort$ 处处为零。为检验量子谱算法能否处理超出双分量旋量表示范围的初态，我们选取一个局部可用单对 Clebsch 势描述、全局表示需要更多旋量分量的速度场，在相同的平面网格上追踪其可压缩演化。
+
+Beltrami 流的速度与涡量平行，可用螺旋度检验全局表示的可行性。在二维网格上保留面外速度即可实现这种对齐。令 $\partial_z\vel=0$，则
+\begin{equation}
+ \vel=(u_x,u_y,u_z),\qquad
+ \vort=(\partial_yu_z,-\partial_xu_z,\partial_xu_y-\partial_yu_x).
+ \label{eq:curl-2d3c}
+\end{equation}
+面外速度梯度产生面内涡量。取 $a=0.35$，令 $U=4a/(4+2a^2)$，选取
+\begin{equation}
+ \vel_0=U(0,\cos x,-\sin x),\qquad \vort_0=\vel_0,\qquad
+ \vel_0\cdot\vort_0=U^2 .
+ \label{eq:target-beltrami}
+\end{equation}
+方向随 $x$ 连续转动，速率和螺旋度密度均为常数。为讨论相位的周期性，将平面流场沿 $z$ 作周期为 $2\pi$ 的常值延拓，要求旋量在 $\mathbb T^3$ 上光滑单值。后文的面外相位 $e^{\pm\ii z}$ 正好满足这一约定。计算时仍只离散 $x,y$。
+
+记 $Y=U\cos x$、$Z=-U\sin x$。在局部坐标下，初始速度可写成单对 Clebsch 形式
+\begin{equation}
+ \vel_0=\nabla(yY+zZ)-(yY'+zZ')\nabla x .
+ \label{eq:local-beltrami}
+\end{equation}
+其中的实坐标 $y,z$ 绕周期一周后不再单值。由式~\eqref{eq:target-beltrami} 积分可得
+\begin{equation}
+ \mathcal H_0=(2\pi)^3 U^2,\qquad
+ \frac{\mathcal H_0}{4\pi^2}=2\pi U^2\simeq0.6834 .
+ \label{eq:case3-helicity}
+\end{equation}
+非零总螺旋度排除了全局单值实势的单对分解。进一步，该比值介于 0 和 1 之间，违反式~\eqref{eq:spinor-helicity} 的整数条件，因而即使允许相位绕转和单个分量出现零点，也至少需要三个复分量。这个下界针对给定单位和周期条件下的连续初态精确表示。
+
+从实际编码也可得到同一下界。若每个分量只含一个面外波数 $k_{z,j}$，则双分量的 $Z=w k_{z,1}+(1-w)k_{z,2}$ 随 $x$ 变化，故两波数必不同，且 $w$ 只依赖 $x$。在 $0<w<1$ 的任一开区间内，两分量沿 $y$ 的相位绕数 $n_1,n_2$ 均为整数，且随 $x$ 连续，故保持不变。沿 $y$ 平均速度得 $Y=wn_1+(1-w)n_2$。消去 $w$ 后，$Y$ 必为 $Z$ 的仿射函数，与式~\eqref{eq:target-beltrami} 的圆弧轨迹矛盾。
+
+Beltrami 条件还约束初始散度。对常数 $\lambda$，由 $\vort=\lambda\vel$ 得 $0=\nabla\cdot\vort=\lambda\nabla\cdot\vel$。对 $\lambda=1$，初始速度必然无散。自由演化中，以 $\theta=\nabla\cdot\vel$ 度量微团的相对体积变化率。连续性方程给出
+\begin{equation}
+ \partial_t\rho=-\vel\cdot\nabla\rho-\rho\theta .
+ \label{eq:density-advection}
+\end{equation}
+初始时 $\theta=0$，非均匀密度仍可随流动输运。因此，判断局部压缩应考察散度，判断速度与涡量是否保持平行则需考察两者的叉积。
+
+\newpage
+\subsection{旋量的最少分量数}
+\label{sec:minimum-spinor}
+
+式~\eqref{eq:case3-helicity} 给出了下界。要判断三个分量是否足够，可以把初态制备转化为一个平面几何问题。取 $\psi_j=\sqrt{\rho_0 w_j(x)}\,e^{\ii(k_{y,j}y+k_{z,j}z)}$，其中 $\rho_0(x,y)>0$，波数为整数。由式~\eqref{eq:spinor-clebsch}，
+\begin{equation}
+  (Y,Z)=\sum_{j=1}^K w_j(x)\,\mathbf k_j,\qquad
+  \mathbf k_j=(k_{y,j},k_{z,j}),\quad w_j\ge0,\quad \sum_jw_j=1.
+  \label{eq:velocity-hull}
+\end{equation}
+对给定的固定波矢，逐点存在非负权重的充要条件是目标速度落在这些波矢的凸包内。还需使权重给出光滑的复振幅。随着 $x$ 变化，目标速度在 $(u_y,u_z)$ 平面上描出半径为 $U$ 的圆。两个固定波矢只能生成一条线段，三个非共线波矢则可以围住整个圆。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.48cm,y=1.48cm,font=\small]
+\foreach \n/\labeltext in {0/{双分量},1/{三分量},2/{四分量}}{
+  \begin{scope}[xshift=\n*5.1cm]
+    \ifcase\n
+      \draw[blue!60!black,line width=.9pt] (1,0)--(0,1);
+    \or
+      \draw[blue!60!black,fill=blue!6,line width=.75pt] (1,0)--(0,1)--(-1,-1)--cycle;
+    \or
+      \draw[blue!60!black,fill=blue!6,line width=.75pt] (1,0)--(0,1)--(-1,0)--(0,-1)--cycle;
+    \fi
+    \draw[->,black!60] (-1.24,0)--(1.31,0) node[right,black] {$u_y$};
+    \draw[->,black!60] (0,-1.18)--(0,1.26) node[above,black] {$u_z$};
+    \draw[red!75!black,line width=1pt] (0,0) circle[radius=.3298];
+    \foreach \pt in {(1,0),(0,1)}{\fill[blue!60!black] \pt circle[radius=1.9pt];}
+    \ifnum\n=1 \fill[blue!60!black] (-1,-1) circle[radius=1.9pt];\fi
+    \ifnum\n=2 \foreach \pt in {(-1,0),(0,-1)}{\fill[blue!60!black] \pt circle[radius=1.9pt];}\fi
+    \node at (0,-1.47) {\labeltext};
+  \end{scope}
+}
+\end{tikzpicture}
+\caption{固定波矢编码的几何解释。蓝点为相位梯度在 $y,z$ 方向的分量，线段或浅蓝区域为其凸包。红圆为目标速度轨迹，三个面板采用相同尺度。}
+\label{fig:velocity-hull}
+\end{figure}
+
+取图~\ref{fig:velocity-hull} 中间的三个波矢 $(1,0),(0,1),(-1,-1)$。解式~\eqref{eq:velocity-hull} 得
+\begin{equation}
+ w_1=\frac{1+2Y-Z}{3},\qquad
+ w_2=\frac{1-Y+2Z}{3},\qquad
+ w_3=\frac{1-Y-Z}{3}.
+ \label{eq:three-weights}
+\end{equation}
+因为 $\sqrt5\,U<1$，三个权重均严格为正。相位依次取 $y,z,-y-z$，即可构造光滑周期的三分量旋量。以第三个相位为参考，其广义 Clebsch 形式为
+\begin{equation}
+ \vel_0=\nabla(-y-z)+w_1\nabla(2y+z)+w_2\nabla(y+2z).
+ \label{eq:two-pairs}
+\end{equation}
+其中各相位按模 $2\pi$ 理解。这组构造达到螺旋度给出的下界，故本例精确表示初态的最少复分量数为三。
+
+实际电路采用图~\ref{fig:velocity-hull} 右侧的四个轴向波矢。两对反向行波分别控制 $y,z$ 动量，振幅可写成低阶三角多项式，便于制备和分析模态间的相位差。三分量与四分量构造虽能给出相同的初始密度和速度，却可能具有不同的分量量子势和相对动量通量。因此，比较后续演化时，电路与经典计算须从同一个四分量旋量出发。
+
+\newpage
+\subsection{四分量初态与密度调制}
+
+令 $g=1+\epsilon\cos x\cos y$，取 $\epsilon=0.15$。对 $y,z$ 两对反向行波分别作余弦和正弦调制，
+\begin{equation}
+ \begin{aligned}
+ \psi_{y\pm}(0)&=g(1\pm a\cos x)e^{\pm\ii y},\\
+ \psi_{z\pm}(0)&=g(1\mp a\sin x)e^{\pm\ii z}.
+ \end{aligned}
+ \label{eq:four-components}
+\end{equation}
+每对行波的相位梯度大小相同、方向相反。分量密度之和计入总密度，密度之差给出对应方向的动量密度。记 $B=4+2a^2$，则
+\begin{equation}
+ \begin{aligned}
+ \rho_0&=g^2[4+2a^2(\cos^2 x+\sin^2 x)]=B g^2,\\
+ \flux_0&=4ag^2(0,\cos x,-\sin x),\\
+ \vel_0&=\flux_0/\rho_0=U(0,\cos x,-\sin x)=\nabla\times\vel_0 .
+ \end{aligned}
+ \label{eq:case3-initial}
+\end{equation}
+共同因子 $g^2$ 在各分量的密度占比 $w_j=|\psi_j(0)|^2/\rho_0$ 中相消。以 $z-$ 分量为相位参考，式~\eqref{eq:spinor-clebsch} 给出电路初态对应的广义 Clebsch 分解
+\begin{equation}
+ \vel_0=\nabla(-z)+w_{y+}\nabla(y+z)+w_{y-}\nabla(z-y)+w_{z+}\nabla(2z).
+ \label{eq:case3-four-clebsch}
+\end{equation}
+各权重只依赖 $x$。改变 $\epsilon$ 可以调节初始密度，同时保持速度、涡量和螺旋度不变。
+
+为分离密度调制的影响，先令 $\epsilon=0$，求解均匀密度下的演化。去掉各分量的整体相位后，自由传播使振幅中的常数项保持不变，波数 $k_x=\pm1$ 的模式共同获得相位因子 $e^{-\ii t/2}$。以 $y$ 向分量为例，演化后的平面振幅正比于 $(1\pm a\cos x\,e^{-\ii t/2})e^{\pm\ii y}$，两者的密度差为 $4a\cos x\cos(t/2)$。对 $z$ 向分量作同样计算，并将相反符号的 $x$ 向动量相消，得
+\begin{equation}
+ \rho^{(0)}(t)=B,\qquad
+ \vel^{(0)}(t)=\cos(t/2)\vel_0,\qquad
+ \nabla\cdot\vel^{(0)}=0,\qquad \nabla\times\vel^{(0)}=\vel^{(0)} .
+ \label{eq:uniform-control}
+\end{equation}
+在这一解析解中，模态间的相位差使面外速度幅值在考察时段内减小，流场始终无散，速度与涡量保持平行。
+
+当 $\epsilon\ne0$ 时，调制项 $\epsilon\cos x\cos y$ 将原有平面波数平移 $(\pm1,\pm1)$。新增模式的频率不同，各分量随之失去公共因子 $g$。为判断初始压缩与膨胀的位置，记 $R_j=|\psi_j(0)|$，$\mathbf v_j=\vel_j(0)$。因 $\mathbf v_j$ 恒定且 $\mathbf v_j\cdot\nabla w_j(0)=0$，由式~\eqref{eq:a_component_mass} 和~\eqref{eq:a_component_velocity} 得
+\begin{equation}
+ \left.\partial_t w_j\right|_0
+  =-w_j(0)(\mathbf v_j-\vel_0)\cdot\nabla\ln\rho_0,\qquad
+ \left.\partial_t\vel_j\right|_0
+  =\frac12\nabla\!\left(\frac{\nabla^2R_j}{R_j}\right).
+ \label{eq:component-growth}
+\end{equation}
+将两式代入 $\partial_t\theta=\nabla\cdot\sum_j[(\partial_t w_j)\vel_j+w_j\partial_t\vel_j]$。在密度极值点 $(0,0)$ 与 $(-\pi,0)$ 分别取 $d=+\epsilon$ 与 $-\epsilon$，由式~\eqref{eq:four-components} 得
+\begin{equation}
+ \left.\partial_t\theta\right|_{t=0}
+ =\frac{2d}{(1+d)^2}+
+ \left(\frac{4+8a^2}{B}-2U^2\right)\frac{d}{1+d}.
+ \label{eq:initial-growth}
+\end{equation}
+对于本文参数，两项均与 $d$ 同号。原点附近的高密度区随即膨胀，沿 $x$ 相隔半个周期的低密度区则开始压缩。
+
+\newpage
+\subsection{低秩制备与读出}
+
+将各分量写为 $\psi_j=\phi_j(x,y,t)e^{\ii k_{z,j}z}$，按式~\eqref{eq:four-components} 的顺序，$k_{z,j}$ 依次为 $0,0,+1,-1$。面外动能只为每个分量引入整体相位 $e^{-\ii tk_{z,j}^2/2}$。各分量独立演化，重建时只叠加密度与动量密度，整体相位因而不影响这些观测量。电路仅需编码平面振幅 $\phi_j$。
+
+两对反向行波使各分量的初始平面振幅具有相同的可分离结构。记未调制的振幅为 $A_j(x)B_j(y)$，则
+\begin{equation}
+ \phi_j(0)=A_j(x)B_j(y)+\epsilon[A_j(x)\cos x][B_j(y)\cos y].
+\end{equation}
+两项均可分离，故格点振幅矩阵的秩至多为 2。对归一化矩阵作奇异值分解，得到 Schmidt 系数 $s_0,s_1$ 和两组正交空间模式，$s_0^2+s_1^2=1$。先对两个寄存器各选一个比特，施加 $R_y$ 旋转和受控非门，再将标签态映射到相应的空间模式，得到
+\begin{equation}
+ \begin{aligned}
+ |00\rangle
+    &\xrightarrow{\,R_y(2\arctan(s_1/s_0)),\ \mathrm{CNOT}\,}
+               s_0|00\rangle+s_1|11\rangle,\\
+ |\Phi_j(0)\rangle
+    &=s_0|X_0\rangle|Y_0\rangle+s_1|X_1\rangle|Y_1\rangle .
+ \end{aligned}
+ \label{eq:schmidt}
+\end{equation}
+两个五比特寄存器分别实现 $|b\rangle\mapsto |X_b\rangle$ 与 $|b\rangle\mapsto |Y_b\rangle$ 的等距映射，其中 $b=0,1$。完成制备后，再按式~\eqref{eq:propagation} 演化。本组为四个分量和三个目标时刻共生成 12 条十比特电路。
+
+由 $\partial_z\psi_j=\ii k_{z,j}\psi_j$，面外动量密度可由全 $Z$ 基的格点概率直接求得，
+\begin{equation}
+ J_{z,p}=\sum_j k_{z,j}W_jP_j(p,t)=W_{z+}P_{z+}(p,t)-W_{z-}P_{z-}(p,t),
+ \qquad u_{z,p}=J_{z,p}/\rho_p .
+ \label{eq:uz-meas}
+\end{equation}
+每个分量只有一个已知的面外波数，因而测量总密度所需的四组位置概率也足以恢复面外速度。面内动量仍由邻点相干项给出。
+
+\subsection{经典谱解}
+
+为检验电路制备、演化和读出，经典计算从式~\eqref{eq:four-components} 的四个初始平面振幅出发。以 $\mathcal F$ 表示二维离散傅里叶变换，略去分量整体相位后，经典 FFT 解为
+\begin{equation}
+ \phi_j^{\rm FFT}(t)=\mathcal F^{-1}\!\left[
+ e^{-\ii t(k_x^2+k_y^2)/2}\mathcal F[\phi_j(0)]\right].
+ \label{eq:fft-reference}
+\end{equation}
+两种实现采用相同的网格、分量权重及周期中心差分。记 $f$ 为待核对的任一标量场，取三个时刻、所有格点上的最大绝对差
+\[
+  E_\infty(f)=\max_{t\in\{0,\pi/4,\pi/2\}}\max_{p}|f_p^{\rm QASM}(t)-f_p^{\rm FFT}(t)|.
+\]
+三个时刻的密度与速度分别满足 $E_\infty(\rho)\simeq6.3\times10^{-9}$、$\max_\alpha E_\infty(u_\alpha)\simeq2.3\times10^{-9}$。这表明分量独立制备与加权重建复现了同一网格上的经典谱解。两种实现共有的差分误差可由初态的解析关系检验。
+
+\newpage
+\subsection{散度与 Beltrami 残差}
+
+沿流体微团有 $\mathrm D\rho/\mathrm Dt=-\rho\theta$。周期边界使全域散度积分为零，局部膨胀必有压缩相伴。图~\ref{fig:case3-fields} 中，至 $t=\pi/4$，FFT 与精确 QASM 均在域中心给出膨胀区，在其周围给出压缩区。这与式~\eqref{eq:initial-growth} 预测的初期变化方向一致。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.86\linewidth]{beltrami_fields.pdf}
+  \caption{Beltrami 初态演化中的速度散度和密度等值线。红色表示膨胀，蓝色表示压缩。黑线对应 $\rho/\langle\rho_0\rangle=0.85,1,1.15$，其中 $\langle\rho_0\rangle$ 为初始全场平均密度。}
+  \label{fig:case3-fields}
+\end{figure}
+
+用周期中心差分计算 $\vort_h=(D_yu_z,-D_xu_z,D_xu_y-D_yu_x)$。为区分密度变化、固定特征值条件的破坏以及速度与涡量的方向偏离，定义
+\begin{equation}
+ R_\rho=\frac{\|\rho-\rho_0\|_2}{\|\rho_0\|_2},\qquad
+ R_B=\frac{\|\vort_h-\vel\|_2}{\|\vel\|_2},\qquad
+ R_\times=\frac{\|\vort_h\times\vel\|_2}{\big\|\,|\vort_h|\,|\vel|\,\big\|_2}.
+ \label{eq:beltrami-metrics}
+\end{equation}
+$R_B$ 检验 $\vort=\vel$。$R_\times$ 则为夹角正弦的加权均方根，能检出不共线的部分，但不能区分同向与反向。
+
+\begin{table}[H]
+  \centering
+  \caption{精确 QASM 的全场诊断量。经典 FFT 在表中所列精度下得到相同结果。}
+  \label{tab:case3-metrics}
+  \begin{tabular}{ccccc}
+    \toprule
+    $t$ & $R_\rho$ & $\rms(\theta)$ & $R_B$ & $R_\times$ \\
+    \midrule
+    $0$     & $<10^{-8}$ & $4.16\times10^{-4}$ & 0.0092 & 0.0047 \\
+    $\pi/4$ & $6.49\%$   & 0.127               & 0.313  & 0.226 \\
+    $\pi/2$ & $15.17\%$  & 0.0706              & 0.220  & 0.168 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+连续初态满足式~\eqref{eq:case3-initial}，表~\ref{tab:case3-metrics} 中的初始小残差来自中心差分。至 $t=\pi/4$，$R_\times$ 从 $0.0047$ 增至 $0.226$，表明密度调制使速度和涡量的方向也发生相对偏转。此后散度均方根约减半，密度相对初态的变化却继续增大。由式~\eqref{eq:density-advection}，散度描述微团的瞬时体积变化率，而固定格点的密度还记录了此前压缩、膨胀和输运的累积作用。
+
+\newpage
+\subsection{面外速度剖面}
+
+图~\ref{fig:case3-uz-profiles} 中，FFT 与精确 QASM 的面外速度平均剖面重合。以 $t=\pi/4$ 为例，调制解与式~\eqref{eq:uniform-control} 的 $u_z$ 之差在全场的均方根为 $8.00\times10^{-3}$，沿 $y$ 平均后仅为 $1.74\times10^{-4}$。平均剖面保留了共同的幅值衰减，却削弱了密度调制产生的局部差异。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.98\linewidth]{beltrami_uz_profiles.pdf}
+  \caption{沿 $y$ 平均的面外速度。虚线与空心圆分别为 FFT 和精确 QASM，实点与加号分别为每基 $10^5$ 和 $10^6$ 次模拟采样。}
+  \label{fig:case3-uz-profiles}
+\end{figure}
+
+为检验采样对这两种空间尺度的影响，在同一电路末态上按图示两档次数抽样。令 $e_z=u_z^{\rm sample}-u_z^{\rm FFT}$，$\bar e_z=\langle e_z\rangle_y$，定义
+\begin{equation}
+ E_{\rm field}=\left(\frac{1}{M}\sum_{k,\ell}e_z^2(x_k,y_\ell)\right)^{1/2},
+ \qquad E_{\rm prof}=\left[\frac{1}{N}\sum_k\bar e_z^2(x_k)\right]^{1/2}.
+ \label{eq:profile-rmse}
+\end{equation}
+由于 $\sum_\ell(e_z-\bar e_z)=0$，展开误差平方并求和，交叉项相消，故有
+\begin{equation}
+ E_{\rm field}^2=E_{\rm prof}^2+
+ \frac1M\sum_{k,\ell}\big[e_z(x_k,y_\ell)-\bar e_z(x_k)\big]^2 .
+ \label{eq:variance-decomposition}
+\end{equation}
+第二项度量剖面未反映的局部波动。这一分解无需假设格点误差相互独立。
+
+\begin{table}[H]
+  \centering
+  \caption{面外速度相对 FFT 的均方根误差。全场取 1024 个点，剖面取 32 个点。}
+  \label{tab:case3-uz}
+  \begin{tabular}{ccccc}
+    \toprule
+    &\multicolumn{2}{c}{每基 $10^5$ 次} & \multicolumn{2}{c}{每基 $10^6$ 次}\\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    $t$ & $E_{\rm field}$ & $E_{\rm prof}$ & $E_{\rm field}$ & $E_{\rm prof}$\\
+    \midrule
+    $0$     & 0.0340 & 0.00580 & 0.0107 & 0.00191 \\
+    $\pi/4$ & 0.0354 & 0.00593 & 0.0113 & 0.00184 \\
+    $\pi/2$ & 0.0352 & 0.00574 & 0.0109 & 0.00186 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+表~\ref{tab:case3-uz} 中，采样增加十倍后，逐点误差降至原来的约三分之一。即使每基采样 $10^6$ 次，$t=\pi/4$ 的剖面误差仍约为上述调制引起的剖面差异的十倍。因此两档采样都能辨认整体衰减，却难以从平均剖面单独辨认调制的作用。
+
+\newpage
+\subsection{面内流线}
+
+初始面内流动沿 $y$ 方向，$x=\pm\pi/2$ 附近的面内速率很小。此时速度方向对横向扰动尤其敏感。由于面内动量来自多组 Pauli 测量的相干项，有限采样会直接影响这些区域的流线走向。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.88\linewidth]{beltrami_streamlines.pdf}
+  \caption{面内流线与相对密度 $\rho/\langle\rho_0\rangle$。自上而下为 FFT、精确 QASM、每基 $10^5$ 和 $10^6$ 次模拟采样。流线深浅表示面内速率。}
+  \label{fig:case3-streamlines}
+\end{figure}
+
+图~\ref{fig:case3-streamlines} 中，FFT 与精确 QASM 均给出从平行流线到成对涡结构的转变。在 $t=\pi/4$ 的采样结果中，两个涡的轮廓随采样增加而逐渐清晰，弱流动区域仍有局部起伏。
+
+该时刻每基采样从 $10^5$ 次增至 $10^6$ 次，$u_x$ 和 $u_y$ 相对 FFT 的均方根误差分别由 $0.135$、$0.125$ 降至 $0.0407$、$0.0432$。流线主要反映速度方向，确定局部压缩强度还需分辨相邻格点间的速度变化。
+
+\newpage
+\subsection{散度的采样误差}
+
+由 $\partial_z=0$，散度误差为 $D_x\delta u_x+D_y\delta u_y$，与 $u_z$ 的误差无直接关系。以 $x$ 方向为例，中心差分将相隔两个格点的速度误差之差除以 $2h$。局部起伏越剧烈，导数对采样误差就越敏感。
+
+
+\begin{table}[H]
+  \centering
+  \caption{有限采样的散度误差与信号幅值。以精确 QASM 为基准，均方根误差和散度均方根均按全部 1024 个格点计算。}
+  \label{tab:case3-sampling}
+  \begin{tabular}{cccc}
+    \toprule
+    $t$ & $\err(\theta)$，$10^5$ 次 & $\err(\theta)$，$10^6$ 次 & 精确 $\rms(\theta)$ \\
+    \midrule
+    $0$     & 0.674 & 0.212 & 0.000416 \\
+    $\pi/4$ & 0.645 & 0.217 & 0.127 \\
+    $\pi/2$ & 0.664 & 0.215 & 0.0706 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+表~\ref{tab:case3-sampling} 对每个时刻和采样数各作一次抽样。散度信号在 $t=\pi/4$ 最强，此时即使每基采样 $10^6$ 次，误差仍为信号均方根的约 $1.7$ 倍。按当前逐点差分方案，足以分辨涡结构的采样量仍难以定量恢复局部压缩强度。

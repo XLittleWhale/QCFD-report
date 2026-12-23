@@ -1,15 +1,184 @@
-% 负责人：成员 A；仅填写本章节内容。
-\section{流体动力学理论框架}
+\clearpage
+\section{Madelung 变换与流体动力学}
 \label{sec:02_theoretical_framework}
 
-\subsection{物理模型与基本假设}
-% TODO：待填写。
+\subsection{单分量表示}
 
-\subsection{Madelung 变换}
-% TODO：待填写。
+设 $\psi$ 在给定的实外势 $V(\mathbf x,t)$ 中演化，$m$ 为质量参数，$\hbar$ 为约化普朗克常数。含时薛定谔方程为
+\begin{equation}
+  \ii\hbar\,\partial_t\psi
+  =\left(-\frac{\hbar^2}{2m}\nabla^2+V\right)\psi .
+  \label{eq:a_schrodinger}
+\end{equation}
+在密度非零且相位光滑的区域，取极坐标表示 $\psi=\sqrt{\rho}\,e^{\ii S/\hbar}$，其中 $S/\hbar$ 为相位。将概率密度和概率流分别解释为流体密度和密度通量，得到
+\begin{equation}
+  \rho=|\psi|^2,\qquad
+  \flux=\frac{\hbar}{m}\operatorname{Im}(\psi^*\nabla\psi)
+  =\rho\frac{\nabla S}{m},\qquad
+  \vel=\frac{\flux}{\rho}=\frac{\nabla S}{m}.
+  \label{eq:a_madelung}
+\end{equation}
+本文沿用原文的流体力学记号，称 $\flux=\rho\vel$ 为动量密度。由于 $\nabla\times\nabla S=0$，速度场局部无旋。这一结论要求相位有定义，绕波函数零点的闭合曲线仍可能具有非零环量，零点处的速度也不能由 $\flux/\rho$ 确定。
 
-\subsection{连续性方程与动量方程}
-% TODO：待填写。
+\subsection{质量守恒与量子势}
 
-\subsection{适用范围与局限性}
-% TODO：待填写。
+将极坐标表示代入式~\eqref{eq:a_schrodinger} 并除以 $\psi$，分别取虚部和实部，得到连续性方程与量子 Hamilton--Jacobi 方程
+\begin{align}
+  \partial_t\rho+\nabla\cdot(\rho\vel)&=0,
+  \label{eq:a_continuity}\\
+  \partial_t S+\frac{|\nabla S|^2}{2m}+V+Q&=0,\qquad
+  Q[\rho]=-\frac{\hbar^2}{2m}\frac{\nabla^2\sqrt{\rho}}{\sqrt{\rho}} .
+  \label{eq:a_phase}
+\end{align}
+周期域相对两侧的通量相互抵消，因而域内总质量守恒。相位方程中的量子势 $Q$ 取决于振幅的空间曲率。对式~\eqref{eq:a_phase} 取梯度并除以 $m$，利用无旋条件下的恒等式 $\nabla(|\vel|^2/2)=(\vel\cdot\nabla)\vel$，可得
+\begin{equation}
+  \material\vel\equiv\partial_t\vel+(\vel\cdot\nabla)\vel
+  =-\frac{1}{m}\nabla(V+Q).
+  \label{eq:a_potential_momentum}
+\end{equation}
+非线性对流项由相位方程中的动能项产生。即使 $V=0$，只要量子势在空间上不均匀，流体微团仍可获得加速度。第~\ref{sec:04_diverging_flow} 节的高斯密度带正是在这一作用下沿横向展宽。
+
+\subsection{双分量表示与涡量}
+
+要描述具有有限涡核的流动，需要解除单分量表示的局部无旋限制。取双分量波函数 $\boldsymbol\psi=(\psi_+,\psi_-)^{\mathsf T}$，其中 $\psi_j=\sqrt{\rho_j}\,e^{\ii S_j/\hbar}$。先分别叠加密度和动量密度，再求速度，得到广义 Madelung 变换
+\begin{equation}
+  \rho=\sum_j\rho_j,\qquad
+  \flux=\frac{\hbar}{m}\sum_j\operatorname{Im}(\psi_j^*\nabla\psi_j),
+  \qquad \vel=\frac{\flux}{\rho}=\sum_j\frac{\rho_j}{\rho}\vel_j,
+  \qquad \vel_j=\frac{\nabla S_j}{m}.
+  \label{eq:a_current}
+\end{equation}
+令 $w=\rho_+/\rho$ 为正分量的局部密度占比，$\Delta S=S_+-S_-$。在两个相位均光滑的区域，
+\begin{equation}
+  \vel=\frac{1}{m}(\nabla S_-+w\nabla\Delta S),\qquad
+  \vort=\nabla\times\vel=\frac{1}{m}\nabla w\times\nabla\Delta S .
+  \label{eq:a_vorticity}
+\end{equation}
+各分量的速度都是梯度场，但其权重随位置改变。当密度占比与相对相位的梯度不平行时，总速度场就具有非零涡量。这一结构把双分量旋量与单对 Clebsch 势联系起来。
+
+\subsection{双分量动量平衡}
+
+在各分量密度为正的区域，两个分量分别满足式~\eqref{eq:a_schrodinger}。记 $Q_j=Q[\rho_j]$，将各分量的动量方程乘以 $\rho_j$ 并利用质量守恒，可得守恒形式
+\begin{align}
+  \partial_t\rho_j+\nabla\cdot(\rho_j\vel_j)&=0,
+  \label{eq:a_component_mass}\\
+  \partial_t(\rho_j\vel_j)+\nabla\cdot(\rho_j\vel_j\otimes\vel_j)
+  &=-\frac{\rho_j}{m}\nabla(V+Q_j).
+  \label{eq:a_component_velocity}
+\end{align}
+对分量求和，总密度仍满足式~\eqref{eq:a_continuity}。动量通量含有速度的二次项。将各分量速度拆成总速度与相对速度之和，并利用 $\sum_j\rho_j(\vel_j-\vel)=0$，得到
+\begin{equation}
+  \begin{aligned}
+    \sum_{j=\pm}\rho_j\vel_j\otimes\vel_j
+      &=\rho\vel\otimes\vel+\boldsymbol\Pi_{\rm rel},\\
+    \boldsymbol\Pi_{\rm rel}
+      &=\frac{\rho_+\rho_-}{\rho}
+        (\vel_+-\vel_-)\otimes(\vel_+-\vel_-).
+  \end{aligned}
+  \label{eq:a_relative_flux}
+\end{equation}
+其中 $\boldsymbol\Pi_{\rm rel}$ 是两分量在同一位置具有不同速度时产生的额外动量通量。再用总连续性方程消去密度的时间导数，得到
+\begin{equation}
+  \material\vel=-\frac{\nabla V}{m}
+   -\frac{\rho_+\nabla Q_++\rho_-\nabla Q_-}{m\rho}
+   -\frac{1}{\rho}\nabla\cdot\boldsymbol\Pi_{\rm rel}.
+  \label{eq:a_two_component_balance}
+\end{equation}
+与式~\eqref{eq:a_potential_momentum} 相比，各分量的量子势按局部密度占比加权，相对运动还贡献了通量散度。两项一般不能合并成总密度对应的量子势梯度，因而可以改变涡量。
+
+在下文采用的无量纲单位 $\hbar=m=1$ 下，Meng 等~\cite{meng2024unsteady} 将同一动量平衡写成带附加体力的可压缩 Euler 方程
+\begin{equation}
+  \material\vel=-\frac{1}{\rho}\nabla p-\nabla U_F+\mathbf f .
+  \label{eq:a_vortex_momentum}
+\end{equation}
+令 $c_{+-}=\psi_+^*\psi_-$，以自旋向量 $\mathbf s=(\rho_+-\rho_-,-2\operatorname{Im}c_{+-},2\operatorname{Re}c_{+-})$ 记录分量密度差和相对相位，记 $\zeta_k=-\nabla\cdot(\nabla s_k/\rho)/4$。有效压强、单位质量有效势和附加体力分别为
+\begin{equation}
+  p=\sum_{k=1}^3\zeta_k s_k,\qquad
+  U_F=V-\frac{1}{8\rho^2}\sum_{k=1}^3|\nabla s_k|^2,\qquad
+  \mathbf f=\frac{1}{\rho}\sum_{k=1}^3\zeta_k\nabla s_k .
+  \label{eq:a_spin_forces}
+\end{equation}
+这些量均由分量场及其空间导数确定。在二维平面流中，对式~\eqref{eq:a_vortex_momentum} 取旋度，得到
+\begin{equation}
+  \material\omega_z
+  =-\omega_z\nabla\cdot\vel
+   +\frac{(\nabla\rho\times\nabla p)_z}{\rho^2}
+   +(\nabla\times\mathbf f)_z .
+  \label{eq:planar-vorticity}
+\end{equation}
+右端第一项描述流体微团面积变化对涡量的影响。对正涡量而言，膨胀使其减弱，压缩使其增强。密度梯度与压强梯度不平行时产生斜压项，附加体力也可通过自身的旋度改变涡量。分量范数守恒与局部涡量衰减因而可以同时成立。第~\ref{sec:05_decaying_vortex} 节的衰减涡体现了这种由分量场决定的动力学。
+\newpage
+\subsection{Clebsch 分解}
+\label{sec:clebsch}
+
+式~\eqref{eq:a_current} 从旋量给出速度。制备初态时需要反过来，从给定的速度场构造旋量。先在固定时刻讨论光滑速度场的表示，取 $\hbar=m=1$。广义 Clebsch 分解~\cite{yoshida2009clebsch} 将速度写成一个梯度场与 $r$ 对标量势的组合，
+\begin{equation}
+ \vel=\nabla\Phi+\sum_{a=1}^{r}\alpha_a\nabla\beta_a,\qquad
+ \vort=\sum_{a=1}^{r}\nabla\alpha_a\times\nabla\beta_a .
+ \label{eq:clebsch}
+\end{equation}
+$r=1$ 时即为经典 Clebsch 分解。在涡量非零处，$\alpha$ 和 $\beta$ 沿涡线保持不变，两族等值面的交线给出涡线。光滑无散的涡量场在这种正则点附近总能作局部单对分解~\cite{deng2005level}。若一个邻域内涡量恒为零，则局部速度势已足够。孤立涡量零点附近的可分解性还取决于涡线的几何结构。
+
+全局分解还取决于区域的拓扑。设区域连通，各势均为光滑单值实函数。给定 $r$，式~\eqref{eq:clebsch} 在全域成立的充要条件是存在 $r$ 对满足边界条件的 $\alpha_a,\beta_a$，使得
+\begin{equation}
+ \vort=\sum_{a=1}^{r}\nabla\alpha_a\times\nabla\beta_a,\qquad
+ \oint_{\gamma_i}\left(\vel-\sum_{a=1}^{r}\alpha_a\nabla\beta_a\right)
+ \cdot\mathrm d\mathbf l=0 .
+ \label{eq:period-criterion}
+\end{equation}
+这里 $\gamma_i$ 代表一组独立闭路，生成区域的第一同调群。在三维周期域，只需沿三个坐标方向各绕行一周。必要性来自梯度的旋度和闭路积分均为零。反过来，第一式使余场局部无旋，第二式消除其绕周期方向的环量。从固定点到任意点对余场积分便与路径无关，由此构造出全局单值的 $\Phi$。在单连通区域，只需验证第一式。
+
+单对势的全局存在性还受螺旋度约束。在边长 $2\pi$ 的三维周期域 $\mathbb T^3$ 上，由 $\vort\cdot\nabla\beta=0$ 和 $\nabla\cdot\vort=0$ 得
+\begin{equation}
+ \vel\cdot\vort=\nabla\cdot(\Phi\vort),\qquad
+ \mathcal H=\int_{\mathbb T^3}\vel\cdot\vort\,\mathrm d^3x=0 .
+ \label{eq:helicity-zero}
+\end{equation}
+因此，周期单值的单对势要求总螺旋度为零。这一条件只约束全域积分，未保证每条闭合涡线上的环量都为零。例如 $\vel=(0,\cos x,-\sin 2x)$ 的总螺旋度为零，而在 $x=0$ 处，$\vort=(0,2,0)$。沿 $y$ 方向绕行一周的涡线环量为 $2\pi$。若存在单值单对势，沿该涡线应有 $\mathrm d\beta=0$ 和 $\oint\mathrm d\Phi=0$，与此矛盾。这个例子说明零总螺旋度并不充分。
+
+多对势之间的交叉项可以贡献非零螺旋度。对光滑周期场，可沿各坐标方向分别使用恒等式
+$u_i\mathbf e_i=(u_i\cos x_i)\nabla\sin x_i-(u_i\sin x_i)\nabla\cos x_i$。
+由此至多六对周期实势就能表示任意三维周期速度场。具体流场的对称性往往允许更少的势对。
+
+\newpage
+\subsection{Clebsch 势与多分量旋量}
+\label{sec:spinor-clebsch}
+
+设总密度 $\rho>0$，用 $K$ 个复分量组成旋量 $\boldsymbol\psi$。记 $\chi=\boldsymbol\psi/\sqrt\rho$ 为逐点归一化的旋量。在各分量均非零的区域，写成 $\chi_j=\sqrt{w_j}\,e^{\ii S_j}$，其中 $w_j=\rho_j/\rho$，$\sum_jw_j=1$。选第 $K$ 个分量为相位参考，得到~\cite{yoshida2024spinor}
+\begin{equation}
+ \vel=\operatorname{Im}(\chi^\dagger\nabla\chi)
+ =\sum_{j=1}^{K}w_j\nabla S_j
+ =\nabla S_K+\sum_{a=1}^{K-1}w_a\nabla(S_a-S_K).
+ \label{eq:spinor-clebsch}
+\end{equation}
+因此，$K$ 分量旋量提供至多 $K-1$ 对势。公共相位给出梯度项，局部密度占比与相对相位分别给出 $\alpha_a$ 和 $\beta_a$。式~\eqref{eq:a_vorticity} 是 $K=2$ 的情形。
+
+反过来，给定 $r$ 对 Clebsch 势，取 $K=r+1$。若权重满足 $\alpha_a>0$、$\sum_a\alpha_a<1$，且各相位因子光滑单值，则
+\begin{equation}
+ \psi_a=\sqrt{\rho\alpha_a}\,e^{\ii(\Phi+\beta_a)},\qquad
+ \psi_K=\sqrt{\rho\Big(1-\sum_a\alpha_a\Big)}\,e^{\ii\Phi}
+ \label{eq:inverse-clebsch}
+\end{equation}
+恰好恢复给定的 $\rho$ 和 $\vel$。与式~\eqref{eq:spinor-clebsch} 合看，这给出了各分量处处非零时的充要条件，即存在一组满足上述权重约束和相位条件的势。周期性要求相位沿基本回路的增量为 $2\pi$ 的整数倍。若某分量允许为零，则需检验复振幅在零点处能否光滑延拓。此时可直接使用 $\chi^\dagger\chi=1$ 与 $\operatorname{Im}(\chi^\dagger\nabla\chi)=\vel$，避开相位奇点。
+
+当 $r\ge1$ 且各势为有界单值实函数时，可通过变量代换满足权重约束。令 $c=1/(2r)$，取充分小的 $\delta>0$，作变换
+\begin{equation}
+ \tilde\alpha_a=c+\delta\alpha_a,\qquad
+ \tilde\beta_a=\beta_a/\delta,\qquad
+ \tilde\Phi=\Phi-c\sum_a\tilde\beta_a .
+ \label{eq:clebsch-rescale}
+\end{equation}
+代回式~\eqref{eq:clebsch} 可见速度不变，且各权重为正、总和小于一。若相位有绕转，任意缩放可能破坏相位因子的单值性，此时还须核对绕数。
+
+允许分量零点和相位绕转后，双分量旋量的总螺旋度可以非零，但其取值仍受拓扑约束~\cite{chern2017clebsch}。在本文的周期域上，$\chi$ 是从 $\mathbb T^3$ 到单位球面 $S^3\subset\mathbb C^2$ 的光滑映射。对球面上的点 $q$ 定义一形式 $A=\operatorname{Im}(q^\dagger\mathrm dq)$。其拉回为速度一形式 $\eta=\chi^*A=\vel\cdot\mathrm d\mathbf x$，故 $\eta\wedge\mathrm d\eta=(\vel\cdot\vort)\,\mathrm d^3x$。在坐标 $q=(\sqrt{1-s}\,e^{\ii\xi},\sqrt{s}\,e^{\ii\zeta})$ 下，
+\begin{equation}
+ A=(1-s)\mathrm d\xi+s\,\mathrm d\zeta,\qquad
+ A\wedge\mathrm dA=\mathrm d\xi\wedge\mathrm ds\wedge\mathrm d\zeta .
+\end{equation}
+取相应定向，$0\le s\le1$，两个角各绕一周，积分为 $4\pi^2$。设 $\deg\chi$ 为映射度，即带符号的覆盖次数。拉回后的积分等于球面上的积分乘以 $\deg\chi$。因此
+\begin{equation}
+ \mathcal H=\int_{\mathbb T^3}\eta\wedge\mathrm d\eta
+ =4\pi^2\deg\chi,\qquad \frac{\mathcal H}{4\pi^2}\in\mathbb Z .
+ \label{eq:spinor-helicity}
+\end{equation}
+这一必要条件对单个分量的零点仍成立，只要求总密度为正且旋量整体光滑周期。第~\ref{sec:06_extended_application} 节据此确定 Beltrami 初态的分量数下界，再用显式构造检验这一界能否达到。

@@ -1,15 +1,79 @@
-% 负责人：成员 B；仅填写本章节内容。
-\section{量子算法与公共模拟框架}
+\clearpage
+\section{量子演化、测量与流场重建}
 \label{sec:03_quantum_algorithm}
 
-\subsection{量子态编码与初态制备}
-% TODO：待填写。
+\subsection{振幅编码}
 
-\subsection{量子傅里叶变换与时间演化}
-% TODO：待填写。
+图~\ref{fig:circuit} 给出了演化与测量电路。取每个坐标方向的格点数为 $N=2^n$，总格点数为 $M=N^2$，网格间距为 $h=2\pi/N$。将格点 $(x_k,y_\ell)=(-\pi+kh,-\pi+\ell h)$ 编为 $p=k+N\ell$，其中 $0\le k,\ell<N$。本文取 $n=5$，两个寄存器共占十个量子比特，$x$ 坐标占低五位。
 
-\subsection{观测量测量与流场重建}
-% TODO：待填写。
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.40\linewidth]{meng_fig1d.pdf}
+  \caption{初态制备、两个坐标方向的谱传播和测量。引自 Meng 等~\cite{meng2024unsteady} 图~1(d)，原图采用 \href{https://creativecommons.org/licenses/by-nc-nd/4.0/}{CC BY-NC-ND 4.0} 许可。}
+  \label{fig:circuit}
+\end{figure}
 
-\subsection{公共接口与计算复杂度}
-% TODO：待填写。
+各分量在自由演化中相互独立，可复用同一组量子比特。记 $\psi_{j,p}(t)=\psi_j(x_k,y_\ell,t)$。对每个非零分量，从全零态制备归一化量子态
+\begin{equation}
+  W_j=\sum_{p=0}^{M-1}|\psi_{j,p}(0)|^2,\qquad
+  |\Psi_j(0)\rangle=\frac{1}{\sqrt{W_j}}\sum_{p=0}^{M-1}\psi_{j,p}(0)|p\rangle .
+  \label{eq:encoding}
+\end{equation}
+幺正传播保持各分量的平方范数 $W_j$。若第 $j$ 条电路在格点 $p$ 的测量概率为 $P_j$，则该点的分量密度为 $W_jP_j$，式~\eqref{eq:spinor-clebsch} 中的局部权重为 $w_j=W_jP_j/\rho_p$。因此，增加旋量分量只需增加独立制备与测量的电路数，位置寄存器的宽度保持不变。前两例采用作者用 CPFlow 综合的电路，第三例利用初态的低秩结构自行制备。
+
+\subsection{哈密顿量的谱分解}
+
+取 $V=0$，平面内的自由哈密顿量为 $\hat H=-(\partial_x^2+\partial_y^2)/2$。两个方向的算符对易，可分别在傅里叶基中施加波数相移。记 $F_\alpha$ 为从位置到波数空间的量子傅里叶变换（QFT），对 $\alpha=x,y$ 取
+\begin{equation}
+ F_\alpha|k\rangle=\frac{1}{\sqrt N}\sum_{q=0}^{N-1}e^{-2\pi\ii kq/N}|q\rangle,
+ \quad
+ k_\alpha(q)=
+ \begin{cases}
+ q,&0\le q<N/2,\\
+ q-N,&N/2\le q<N.
+ \end{cases}
+ \label{eq:qft}
+\end{equation}
+区间长度为 $2\pi$，故物理波数取整数。从低位起按 $b=0,1,\ldots$ 编号。令 $\hat B_b=(I-Z_b)/2$ 为第 $b$ 位取值为 1 的投影。赋予最高位负权，即可表示波数 $0,\ldots,15,-16,\ldots,-1$。波数算符与单方向传播算符为
+\begin{equation}
+ \hat k_\alpha=\sum_{b=0}^{n-2}2^b\hat B_b-2^{n-1}\hat B_{n-1},\qquad
+ U_\alpha(t)=F_\alpha^\dagger e^{-\ii t\hat k_\alpha^2/2}F_\alpha .
+ \label{eq:propagation}
+\end{equation}
+由于 $\hat B_b^2=\hat B_b$，平方展开后只需单比特相位门和双比特受控相位门。逆变换恢复位置振幅。两方向合成 $e^{-\ii\hat Ht}=U_x(t)U_y(t)$。各傅里叶模式直接获得目标时刻的相移，传播过程没有时间步进的截断误差。
+
+\subsection{密度与动量密度测量}
+
+记 $\langle\hat A\rangle_j=\langle\Psi_j(t)|\hat A|\Psi_j(t)\rangle$。在全 $Z$ 基上测量，得到每个格点的概率 $P_j(p,t)$。将概率乘回式~\eqref{eq:encoding} 中的权重并对分量求和，得到
+\begin{equation}
+  \hat P_p=|p\rangle\langle p|,\qquad P_j(p,t)=\langle\hat P_p\rangle_j,\qquad
+  \rho_p=\sum_j W_j P_j(p,t).
+  \label{eq:density-measurement}
+\end{equation}
+波函数取复共轭后，位置概率不变，动量密度却反向。因此还需测量邻点振幅间的相干性。令 $D_\alpha$ 为方向 $\alpha$ 上的差分矩阵，取 $\hat P_pD_\alpha$ 的反厄米部分并除以 $\ii$，构造厄米观测量
+\begin{equation}
+  \begin{aligned}
+    \hat J_{\alpha,p}&=\frac{\hat P_pD_\alpha-D_\alpha^\dagger\hat P_p}{2\ii},\\
+    J_{\alpha,p}
+      &=\sum_j W_j\langle\hat J_{\alpha,p}\rangle_j
+       =\sum_j\operatorname{Im}\!\left[\psi_{j,p}^*(D_\alpha\psi_j)_p\right].
+  \end{aligned}
+  \label{eq:momentum-measurement}
+\end{equation}
+以 $x$ 方向内点为例，定义邻边相干项 $C_{j,p}=\operatorname{Im}(\psi_{j,p}^*\psi_{j,p+1})$。中心差分给出 $J_{x,p}=\sum_j(C_{j,p-1}+C_{j,p})/(2h)$。同一条边的测量结果可供两侧格点复用。
+
+将相邻基态的跃迁算符分解为 Pauli 串时，若二进制进位使低 $d$ 位翻转，这些位分别在 $X$ 或 $Y$ 基上测量，其余位保留在 $Z$ 基。由 $|0\rangle\langle1|=(X+\ii Y)/2$ 可知，虚部只含奇数个 $Y$，故需 $2^{d-1}$ 组基。每个方向共需 $\sum_{d=1}^{5}2^{d-1}=31$ 组，计入密度，每个分量、每个时刻共需 $63$ 组测量基。
+
+\subsection{模拟与误差度量}
+
+本组的 \texttt{qasm\_flow} 框架用 Qiskit 执行 OpenQASM 2 电路，将末态振幅按 $[y,x]$ 排列。直接计算式~\eqref{eq:density-measurement} 和式~\eqref{eq:momentum-measurement} 的期望值得到无噪声结果，下文称为精确 QASM。有限采样模拟则在同一末态上旋转测量基，按各基的概率作多项抽样。两者都保留电路综合误差且不含硬件噪声，后者额外引入计数波动。
+
+在 $\rho>0$ 处由 $\vel=\flux/\rho$ 求速度，计算面外涡量 $\omega_z=D_xu_y-D_yu_x$ 和散度 $\theta=D_xu_x+D_yu_y$。三个算例的谱传播均采用周期边界。前两例的读出沿用作者的差分格式，内点用二阶中心差分，端点用一阶单边差分。第三例在全域用周期中心差分，首尾格点相干项复用 $d=5$ 的测量基。
+
+前两例以作者公开的理想数值解（Ideal）分别检验本地电路模拟（Simulator）和原文芯片实测（Chip）。芯片每基采样 $10^5$ 次，实验独立重复五次。第三例以经典快速傅里叶变换（FFT）求解同一初值问题。记离散二范数为 $\|\cdot\|_2$，对 $M$ 个格点定义
+\begin{equation}
+ \rms(f)=\frac{\|f\|_2}{\sqrt M},\qquad
+ \err(f;f_{\rm ref})=\frac{\|f-f_{\rm ref}\|_2}{\sqrt M}.
+ \label{eq:rmse}
+\end{equation}
+两者分别衡量场的典型幅值与偏离参考场的程度。另用 Pearson 相关系数刻画空间分布的线性相关性，并结合剖面和局部峰值判断物理结构的恢复程度。

@@ -1,20 +1,47 @@
-% 成员 E 汇总，各成员填写并核对自己的贡献。
-\section{代码与运行说明}
-% TODO：环境、依赖、运行入口、数据来源与结果保存位置。
+\section{数据来源与复现方法}
+\label{sec:reproduction}
+
+三个算例共用 \path{code/qasm_flow/} 中的电路模拟程序。前两例的电路、理想解和芯片实测数据取自公开数据集~\cite{xu2024qcfluid}。各算例的 \path{qasm/} 保存电路，前两例的 \path{inputs/} 保存由原始工作簿提取的格点场和重复测量数据。可用 \path{preprocess.py} 从原始数据集重新提取这些输入。
+
+\lstset{basicstyle=\ttfamily\footnotesize,aboveskip=4pt,belowskip=4pt}
+\subsection*{电路模拟}
+
+以下命令均在 \path{code/} 下运行。以 $t=\pi/4$ 为例，发散势流仅需一条电路，衰减涡的两个分量须取自同一时刻。程序根据电路文件名匹配分量权重。
+\begin{lstlisting}[numbers=none,frame=none]
+a=case_01_diverging_flow
+b=case_02_decaying_vortex
+python qasm_flow/run_flow.py $a/qasm/diverging_flow_t_pi_over_4.qasm \
+    -o $a/results/flow_t_pi_over_4.npz
+python qasm_flow/run_flow.py $b/qasm/vortex_phi_p_t_pi_over_4.qasm \
+    $b/qasm/vortex_phi_m_t_pi_over_4.qasm -o $b/results/flow_t_pi_over_4.npz
+\end{lstlisting}
+
+\noindent
+默认求精确期望值。增加选项 \verb|--shots 100000 --seed 43| 可在每个测量基模拟采样 $10^5$ 次。\path{circuit_evolution.py} 统一比特顺序并求末态，\path{measurement.py} 计算格点概率和邻点相干项。\path{paper_cases.py} 提供各分量的权重，\path{run_flow.py} 合并密度与动量密度，\path{flow_fields.py} 重建速度和涡量。二维场按 $[y,x]$ 排列。
+
+\subsection*{算例复现}
+
+按 \path{code/README.md} 配置各算例的环境。流场与误差指标保存在 \path{results/}，图件保存在 \path{figures/}。最后一条命令生成汇报用图。
+\begin{lstlisting}[numbers=none,frame=none]
+python case_01_diverging_flow/reproduce.py
+python case_02_decaying_vortex/reproduce.py
+python case_03_beltrami/reproduce.py
+python postprocess.py
+\end{lstlisting}
+
+发散势流每基采样 $10^5$ 次，种子依时刻为 42、43、44。衰减涡采用精确期望值重建涡量场和径向剖面。Beltrami 算例每个时刻生成四条电路，每基 $10^5$ 和 $10^6$ 次采样分别使用种子 42--44 和 45--47。各时刻的数组文件包含精确 QASM、FFT 和两档采样结果。沿 $y$ 平均采样与 FFT 的面外速度之差，可按式~\eqref{eq:profile-rmse} 计算剖面误差。以式~\eqref{eq:uniform-control} 为对照，可同样计算密度调制对面外速度的影响。
 
 \section{组内分工与贡献}
-\begin{table}[H]
-\centering
-\caption{成员分工（姓名及实际贡献待填写）}
-\begin{tabularx}{\textwidth}{cX}
+\begin{center}
+\begin{tabularx}{.9\linewidth}{@{}cX@{}}
 \toprule
 成员 & 负责内容 \\
 \midrule
-A & 引言、理论框架；与 B 共同完成讨论与结论 \\
-B & 量子算法、公共模拟框架；与 A 共同完成讨论与结论 \\
-C & 二维扩散流复现与结果分析 \\
+A & 流体力学理论框架 \\
+B & 量子算法与公共模拟框架 \\
+C & 二维发散势流复现与结果分析 \\
 D & 二维衰减涡复现与结果分析 \\
 E & 拓展算例、格式与材料整合、附录 \\
 \bottomrule
 \end{tabularx}
-\end{table}
+\end{center}

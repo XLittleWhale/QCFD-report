@@ -1,12 +1,74 @@
-% 负责人：成员 D；仅填写本章节内容。
-\section{二维衰减涡复现}
+\clearpage
+\section{二维衰减涡}
 \label{sec:05_decaying_vortex}
 
-\subsection{双分量初态与归一化权重}
-% TODO：待填写。
+\subsection{双分量涡旋初态}
 
-\subsection{模拟方法与参数}
-% TODO：待填写。
+原文图~3 考察有限涡核的演化。由式~\eqref{eq:spinor-clebsch}，可用绕涡心变化的相位给出旋转方向，用径向变化的密度占比调节旋转强度。取极坐标 $(r,\varphi)$，令 $f(r)=\exp[-(r/3)^4]$，定义
+\begin{equation}
+  a=\frac{2(x+\ii y)f}{1+r^2},\qquad
+  b=\frac{\ii(1+r^2-2f)}{1+r^2},\qquad
+  \binom{\psi_+}{\psi_-}_{t=0}
+     =\frac{1}{\sqrt{|a|^2+|b|^4}}\binom{a}{b^2}.
+  \label{eq:vortex-state}
+\end{equation}
+原文正文中 $b$ 的分子写作 $\ii(1+r^2-f)$。本组采用与项目复现代码一致的 $2f$ 项。按式~\eqref{eq:vortex-state} 作经典谱传播并采用与公开数据相同的差分格式，三个时刻的涡量与作者理想场的最大绝对差均小于 $3\times10^{-13}$。
 
-\subsection{涡量重建与结果分析}
-% TODO：待填写。
+逐点归一化使 $\rho_0=1$。正分量的相位为 $\varphi$，负分量为实数，其初始动量密度为零。令 $w(r)=|\psi_+(r,0)|^2$，由式~\eqref{eq:a_vorticity} 得
+\begin{equation}
+  \vel_0=w\nabla\varphi=\frac{w(r)}{r}\mathbf e_\varphi,\qquad
+  \omega_{z,0}=\frac{1}{r}\frac{\mathrm dw}{\mathrm dr}\quad (r>0).
+  \label{eq:vortex-initial}
+\end{equation}
+当 $r\to0$ 时，$w(r)\sim4r^2$ 抵消了相位梯度的奇性，周向速度趋于 $4r$，连续初态的涡心涡量趋于 8。尽管总密度均匀，分量占比的径向变化仍产生了有限宽度的涡核。
+
+作者用 CPFlow 独立制备两分量，电路深度分别为 23 和 27。本组执行三个时刻共六条公开电路。由于初始平均密度为 1，$W_++W_-=1024$。由式~\eqref{eq:encoding} 得 $W_+\simeq413.623$、$W_-\simeq610.377$，分别占 $40.4\%$ 和 $59.6\%$。这两个全局权重用于合并密度与动量密度，速度在合并后求取。
+
+\subsection{涡量场与径向剖面}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.88\linewidth]{vortex_fields.pdf}
+  \caption{二维衰减涡的涡量场与速度流线。上排为本组无噪声模拟，下排为原文芯片实测。底色表示面外涡量，流线深浅表示速率。}
+  \label{fig:decaying-vortex}
+\end{figure}
+
+图~\ref{fig:decaying-vortex} 中，流线由近似同心圆转为螺旋形，表明速度场出现径向分量。由式~\eqref{eq:planar-vorticity}，微团面积变化和有效力均可改变涡量。为分辨超出色标上限的涡核强度，以域中心为圆心，按 $\pi/20$ 的宽度逐环带平均涡量。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.98\linewidth]{vortex_profiles.pdf}
+  \caption{三个时刻的径向平均涡量。实线与虚线分别为本组无噪声模拟和作者理想解。绿点与误差棒表示五次芯片实验各自作环带平均后的均值与样本标准差。}
+  \label{fig:vortex-profiles}
+\end{figure}
+
+图~\ref{fig:vortex-profiles} 中，涡核外围的模拟剖面接近理想解，主要偏差集中在近轴区域。首个环带的外半径 $\pi/20$ 小于网格间距 $\pi/16$，只包含中心格点。三个时刻的模拟和理想剖面均在该环带取峰值。因此，峰值直接反映中心格点的涡量，未受环带平均的平滑作用。
+
+\subsection{涡核峰值误差}
+
+\begin{table}[H]
+  \centering
+  \caption{径向平均涡量峰值与全场涡量误差。芯片列取五次实验平均剖面的峰值。末两列由同一时刻无噪声模拟与理想解的 $1024$ 对格点涡量计算。}
+  \label{tab:decaying-vortex}
+  \begin{tabular}{@{}cccccc@{}}
+    \toprule
+    &\multicolumn{3}{c}{径向平均涡量峰值}&\multicolumn{2}{c}{模拟相对理想解的全场指标}\\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-6}
+    $t$ & 无噪声模拟 & 理想解 & 芯片实测 & Pearson $r$ & 均方根误差 \\
+    \midrule
+    $0$     & 12.17 & 8.51 & 7.21 & 0.969 & 0.245 \\
+    $\pi/4$ &  9.80 & 8.34 & 2.21 & 0.971 & 0.227 \\
+    $\pi/2$ &  6.18 & 7.89 & 2.25 & 0.897 & 0.277 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+表~\ref{tab:decaying-vortex} 中，初始涡量场的相关系数达到 $0.969$，中心涡量却已偏高约 $43\%$。至 $t=\pi/2$，中心涡量转为偏低约 $22\%$。初末偏差符号相反，使电路给出的峰值降幅达到 $49\%$，高于理想解的 $7\%$。初态制备对局部速度梯度的影响由此进入衰减幅度的估计。由式~\eqref{eq:a_current}，当 $|\delta\rho|\ll\rho$ 时，
+\begin{equation}
+  \delta\vel\simeq\frac{\delta\flux-\vel\,\delta\rho}{\rho},\qquad
+  \delta\omega_z=D_x\delta u_y-D_y\delta u_x.
+  \label{eq:velocity-error}
+\end{equation}
+即使初始总密度均匀，差分求导也会放大邻点间快速变化的速度误差。中心格点在全场统计中的权重很小，因而全场相关性对该点的偏差并不敏感。
+
+芯片剖面的峰值还受涡心偏移和含噪速度场求导的影响~\cite{meng2024unsteady}。跟踪涡心并以其为圆心重新统计剖面，有助于区分位置偏移与涡核自身的减弱。

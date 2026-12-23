@@ -1,5 +1,4 @@
 % !TeX program = xelatex
-% 编译方法见 README.md；章节文件中不要重复添加 document 环境。
 \documentclass[UTF8,a4paper,zihao=-4,fontset=fandol]{ctexart}
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{amsmath,amssymb,bm}
@@ -8,25 +7,41 @@
 \usepackage{booktabs,tabularx}
 \usepackage{float}
 \usepackage{listings}
-\usepackage{xcolor}
+\usepackage{xcolor,tikz}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={量子流体力学课程报告}}
+\hypersetup{pdftitle={非定常流动的量子模拟与流场重建},pdfauthor={流体力学量子计算第一组}}
 \lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single,
   numbers=left,numberstyle=\tiny,columns=fullflexible,
   keepspaces=true,showstringspaces=false}
 \setlength{\parindent}{2em}
-\linespread{1.25}
+\linespread{1.13}
+\AtBeginDocument{\special{pdf:minorversion 7}}
+\ctexset{section={beforeskip=12pt,afterskip=10pt},subsection={beforeskip=11pt,afterskip=6pt}}
+\setcounter{tocdepth}{1}
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{6pt}
+\setlength{\belowcaptionskip}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\vel}{\mathbf{u}}
+\newcommand{\flux}{\mathbf{J}}
+\newcommand{\vort}{\boldsymbol{\omega}}
+\newcommand{\material}{\frac{\mathrm D}{\mathrm Dt}}
+\DeclareMathOperator{\rms}{RMS}
+\DeclareMathOperator{\err}{RMSE}
+\raggedbottom
 
-% ===== 封面信息：请按实际情况填写 =====
-\newcommand{\ReportTitle}{量子流体力学课程报告}
-\newcommand{\ReportSubtitle}{非定常流动的量子模拟：理论、复现与拓展}
-\newcommand{\CourseName}{课程名称（待填写）}
-\newcommand{\TeacherName}{任课教师（待填写）}
-\newcommand{\GroupName}{小组名称（待填写）}
+% ===== 封面信息 =====
+\newcommand{\ReportTitle}{课程报告}
+\newcommand{\ReportSubtitle}{非定常流动的量子模拟与流场重建}
+\newcommand{\CourseName}{流体力学量子计算}
+\newcommand{\TeacherName}{杨越}
+\newcommand{\GroupName}{Group 1}
 \newcommand{\SubmitDate}{\today}
 
 \begin{document}
+\hypersetup{pageanchor=false}
 \begin{titlepage}
   \centering
   \vspace*{1.5cm}
@@ -38,15 +53,15 @@
   \vspace{1.3cm}
   {\large \GroupName\par}
   \vspace{0.6cm}
-  \begin{tabular}{ccc}
+  \begin{tabular}{cc}
     \toprule
-    成员 & 姓名 & 学号 \\
+    成员 & 姓名 \\
     \midrule
-    A & 待填写 & 待填写 \\
-    B & 待填写 & 待填写 \\
-    C & 待填写 & 待填写 \\
-    D & 待填写 & 待填写 \\
-    E & 待填写 & 待填写 \\
+    A & 武铭伟 \\
+    B & 林昊坤 \\
+    C & 蒋丰羽 \\
+    D & 高鑫乐 \\
+    E & 徐静远 \\
     \bottomrule
   \end{tabular}
   \vfill
@@ -56,30 +71,38 @@
 \end{titlepage}
 
 \pagenumbering{Roman}
+\hypersetup{pageanchor=true}
 \begin{abstract}
-% 最后由全组根据实际完成的工作填写摘要，不预填结果。
-\noindent\textbf{关键词：}量子流体力学；量子模拟；数值复现
+用量子电路模拟非定常流动，首先要将给定的密度和速度表示为可制备的波函数。本文从 Madelung 变换出发，借助 Clebsch 分解建立速度势、局部密度占比与旋量相位之间的对应关系，研究初态的几何结构如何影响量子编码和流场重建。
+我们利用 Meng 等公开的电路复现发散势流与衰减涡，结合芯片实验和理想解，分析横向输运与涡核强度对制备和测量误差的敏感性。
+在此基础上，我们选取具有非零螺旋度的周期 Beltrami 初态，利用周期旋量的螺旋度约束确定表示该速度场所需的最少分量数，进而用成对反向行波构造便于量子制备的多分量旋量。
+该构造将面外动量转化为分量密度之差，使平面网格上的电路能够重建面外速度。
+我们进一步推导了均匀密度下的解析解和密度调制下的初始散度变化率。两种初态的面外速度平均剖面演化相近，调制后的流场却出现局部压缩与膨胀，速度与涡量也偏离平行。无噪声电路与同初值经典谱解一致。有限采样下，平均速度剖面保留了主要演化特征，局部散度则对相邻格点的读出波动更敏感。
 \end{abstract}
-\clearpage
+\medskip
+\noindent\textbf{关键词}\quad Madelung 变换，Clebsch 分解，螺旋度，Beltrami 流，量子模拟
+\par\bigskip
 \tableofcontents
 \clearpage
 \pagenumbering{arabic}
 
-\input{sections/01_introduction}           % A
-\input{sections/02_theoretical_framework}  % A
-\input{sections/03_quantum_algorithm}      % B
-\input{sections/04_diverging_flow}         % C
-\input{sections/05_decaying_vortex}        % D
-\input{sections/06_extended_application}   % E
-\input{sections/07_conclusion}             % A、B
+\input{sections/01_introduction}
+\input{sections/02_theoretical_framework}
+\input{sections/03_quantum_algorithm}
+\input{sections/04_diverging_flow}
+\input{sections/05_decaying_vortex}
+\input{sections/06_beltrami_flow}
+\input{sections/07_conclusion}
 
-\clearpage
+\par\medskip
 \phantomsection
 \addcontentsline{toc}{section}{参考文献}
+\setlength{\bibsep}{2pt plus .5pt}
+\renewcommand{\bibfont}{\small\linespread{1.0}\selectfont}
 \bibliographystyle{unsrt}
 \bibliography{references}
 
 \clearpage
 \appendix
-\input{sections/appendix}                  % E 汇总，全员核对
+\input{sections/appendix}
 \end{document}

@@ -1,0 +1,57 @@
+% 原模板的配色、字体、标题栏和页脚样式。
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage{tikz}
+\usetikzlibrary{shadows}
+\setCJKmainfont[BoldFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}
+\setCJKsansfont[BoldFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}
+\setCJKmonofont{FandolFang-Regular.otf}
+\setmainfont[BoldFont=lmsans10-bold.otf,ItalicFont=lmsans10-oblique.otf]{lmsans10-regular.otf}
+\setsansfont[BoldFont=lmsans10-bold.otf,ItalicFont=lmsans10-oblique.otf]{lmsans10-regular.otf}
+\usefonttheme{professionalfonts}
+\definecolor{PKURed}{rgb}{0.6,0,0}
+\definecolor{ResearchBlue}{HTML}{1245A4}
+\definecolor{FooterDark}{rgb}{0.3,0,0}
+\definecolor{FooterMid}{rgb}{0.45,0,0}
+\setbeamercolor{normal text}{fg=black,bg=white}
+\setbeamercolor{structure}{fg=PKURed}
+\setbeamercolor{alerted text}{fg=PKURed}
+\setbeamercolor{frametitle}{fg=white,bg=PKURed}
+\setbeamercolor{footauthor}{fg=white,bg=FooterDark}
+\setbeamercolor{foottitle}{fg=white,bg=FooterMid}
+\setbeamercolor{footdate}{fg=white,bg=PKURed}
+\setbeamerfont{normal text}{size=\normalsize}
+\setbeamerfont{frametitle}{size=\large,series=\mdseries}
+\setbeamerfont{footline}{size=\fontsize{6}{7}\selectfont}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=0.35cm,text margin right=0.35cm}
+\setbeamertemplate{itemize item}{\raisebox{0.15ex}{\color{PKURed}\rule{0.57em}{0.57em}}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.15ex}{\color{PKURed}\fboxsep=0pt\fbox{\rule{0pt}{0.3em}\rule{0.3em}{0pt}}}}
+\setbeamerfont{itemize/enumerate subbody}{size=\small}
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=0.61cm,dp=0.255cm,leftskip=0.35cm]{frametitle}
+    \usebeamerfont{frametitle}\insertframetitle
+  \end{beamercolorbox}}
+% 页脚文字在 slides.tex 中设置。
+\setbeamertemplate{footline}{%
+ \leavevmode\hbox{%
+ \begin{beamercolorbox}[wd=.333333\paperwidth,ht=6.3pt,dp=2.3pt,center]{footauthor}
+  \usebeamerfont{footline}\FooterAuthor
+ \end{beamercolorbox}%
+ \begin{beamercolorbox}[wd=.333333\paperwidth,ht=6.3pt,dp=2.3pt,center]{foottitle}
+  \usebeamerfont{footline}\FooterTitle
+ \end{beamercolorbox}%
+ \begin{beamercolorbox}[wd=.25\paperwidth,ht=6.3pt,dp=2.3pt,center]{footdate}
+  \usebeamerfont{footline}\ReportDate
+ \end{beamercolorbox}%
+ \begin{beamercolorbox}[wd=.083334\paperwidth,ht=6.3pt,dp=2.3pt,right,rightskip=0.18cm]{footdate}
+  \usebeamerfont{footline}\insertframenumber\,/\,\inserttotalframenumber
+ \end{beamercolorbox}}}
+
+% 使项目符号与标题左缘对齐，投影时保留公式上下的呼吸空间。
+\setlength{\leftmargini}{1.35em}
+\addtobeamertemplate{frame begin}{}{%
+  \setlength{\abovedisplayskip}{6pt}
+  \setlength{\belowdisplayskip}{6pt}}

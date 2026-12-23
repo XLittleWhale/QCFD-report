@@ -1,0 +1,568 @@
+% !TeX program = xelatex
+% 从 slides/ 编译本文件；与课程报告 main.tex 为两个独立入口。
+\documentclass[11pt,aspectratio=169]{beamer}
+
+% ===== 汇报信息：按需填写；不与 main.tex 相互输入 =====
+\newcommand{\FooterAuthor}{Group 1}
+\newcommand{\FooterTitle}{非定常流动的量子模拟与流场重建}
+\newcommand{\ReportDate}{\number\year 年 \number\month 月 \number\day 日}
+\input{theme}
+\title{非定常流动的量子模拟与流场重建}
+\author{徐静远，林昊坤，武铭伟，蒋丰羽，高鑫乐}
+\institute{流体力学量子计算}
+\date{\ReportDate}
+% 汇报插图和校徽位于 figures/。
+\graphicspath{{figures/}}
+
+% 结果页的图注紧贴图像，保留标题下方的空间给观察和比较条件。
+\newcommand{\plotnote}[1]{\par\vspace{2pt}{\footnotesize\color{black!78}#1\par}}
+\newcommand{\resultplot}[3]{\par\vfill{\centering
+  \includegraphics[width=.97\linewidth,height=#1,keepaspectratio]{#2}\plotnote{#3}}\vfill}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\vel}{\mathbf{u}}
+\newcommand{\flux}{\mathbf{J}}
+\newcommand{\vort}{\boldsymbol{\omega}}
+\newcommand{\focus}[1]{\textcolor{ResearchBlue}{#1}}
+\newcommand{\rms}{\operatorname{RMS}}
+\newcommand{\err}{\operatorname{RMSE}}
+\newcommand{\material}{\frac{\mathrm D}{\mathrm Dt}}
+\newenvironment{points}[1][.22cm]{\begin{itemize}\setlength{\itemsep}{#1}}{\end{itemize}}
+\newenvironment{numbers}{\begin{center}\renewcommand{\arraystretch}{1.24}}{\end{center}}
+\begin{document}
+
+% 封面：保留原模板的深红标题框、校徽与页脚。
+\begin{frame}
+\begin{tikzpicture}[remember picture,overlay]
+ \node[anchor=north,fill=PKURed,text=white,align=center,
+  rounded corners=2pt,
+  drop shadow={opacity=.4,shadow xshift=2pt,shadow yshift=-2pt},
+  text width=14.5cm,minimum width=15.51cm,
+  minimum height=1.60cm,inner sep=0pt]
+  at ([yshift=-.73cm]current page.north)
+  {\fontsize{18}{22}\selectfont\inserttitle};
+ \node[anchor=north,align=center,inner sep=0pt]
+  at ([yshift=-2.80cm]current page.north)
+  {\fontsize{11}{14}\selectfont\insertauthor};
+ \node[anchor=north,align=center,inner sep=0pt]
+  at ([yshift=-3.87cm]current page.north)
+  {\fontsize{9}{12}\selectfont\insertinstitute};
+ \node[anchor=north,inner sep=0pt]
+  at ([yshift=-5.78cm]current page.north)
+  {\fontsize{11}{14}\selectfont\ReportDate};
+ \node[anchor=north,inner sep=0pt]
+  at ([yshift=-6.62cm]current page.north)
+  {\includegraphics[height=1.40cm]{pku_emblem.pdf}};
+\end{tikzpicture}
+\end{frame}
+
+\section{研究背景}
+\begin{frame}[t]{非定常流动的量子模拟}
+\begin{points}
+  \item 流体非线性对流项处理困难，\focus{Madelung 变换}实现非线性流动到线性量子态演化的映射
+  \item Meng 等从波函数的振幅和相位重建密度与速度，实现了两类二维非定常流动的真机量子模拟
+\end{points}
+\vfill
+\centering
+\includegraphics[width=.97\linewidth]{initial_conditions.pdf}
+\plotnote{三组初态的面内流线。底色依次为相对密度、正分量密度占比和面外速度}
+\vfill
+\raggedright{\scriptsize
+\href{https://doi.org/10.1038/s42005-024-01845-w}{Meng et al., \textit{Communications Physics} 7, 349 (2024).}
+\quad 前两组取自原文算例，第三组为本组拓展}
+\end{frame}
+
+\begin{frame}{研究目标与算例}
+\begin{points}[.36cm]
+  \item 通过Qiskit复现原文的算例结果
+  \item 实现更复杂的流场量子模拟：引入面外速度，考察 Beltrami 初态演化中\alert{速度与涡量如何偏离平行关系}
+\end{points}
+\begin{numbers}
+\begin{tabular}{@{}lcll@{}}
+\toprule
+算例 & 分量数 & 电路来源 & 比较对象 \\
+\midrule
+二维发散势流 & 1 & 作者公开电路 & 理想解、芯片实测 \\
+二维衰减涡 & 2 & 作者公开电路 & 理想解、芯片实测 \\
+Beltrami 初态 & 4 & 本组构建电路 & 同初值 FFT、模拟采样 \\
+\bottomrule
+\end{tabular}
+\end{numbers}
+\begin{points}
+  \item 三个算例均在 \([-\pi,\pi)^2\) 上取 \(32\times32\) 个等距格点，比较 \(t=0,\pi/4,\pi/2\) 的流场
+\end{points}
+\end{frame}
+
+\section{流体力学表示}
+\begin{frame}{Madelung 变换}
+\begin{points}
+  \item 质量参数为 \(m\) 的波函数在实外势 \(V\) 下演化。取 \(\rho>0\)，以 \(S/\hbar\) 表示局部光滑的相位
+\end{points}
+\[
+ \ii\hbar\,\partial_t\psi=
+ \left(-\frac{\hbar^2}{2m}\nabla^2+V\right)\psi,\qquad
+ \focus{\psi=\sqrt{\rho}\,e^{\ii S/\hbar}} .
+\]
+\begin{points}
+  \item 振幅的平方给出密度，概率流给出动量密度。二者之比决定速度
+\end{points}
+\[
+ \rho=|\psi|^2,\qquad
+ \flux=\frac{\hbar}{m}\operatorname{Im}(\psi^*\nabla\psi)
+      =\rho\frac{\nabla S}{m},\qquad
+ \vel=\frac{\flux}{\rho}=\frac{\nabla S}{m}.
+\]
+\begin{points}
+  \item 相位光滑处 \(\nabla\times\nabla S=0\)，速度\alert{局部无旋}。绕相位奇点的环量仍可非零
+\end{points}
+\end{frame}
+
+\begin{frame}{质量守恒与量子势}
+\begin{points}
+  \item 代入并除以 \(\psi\)，虚部给出连续性方程，实部给出量子 Hamilton--Jacobi 方程
+\end{points}
+\[
+ \begin{aligned}
+ \partial_t\rho+\nabla\!\cdot(\rho\vel)&=0,\\[2pt]
+ \partial_tS+\frac{|\nabla S|^2}{2m}+V+Q&=0,
+ \qquad \focus{Q=-\frac{\hbar^2}{2m}\frac{\nabla^2\sqrt\rho}{\sqrt\rho}} .
+ \end{aligned}
+\]
+\begin{points}
+  \item 对相位方程取梯度，利用无旋条件将动能梯度写成对流项，得到流体微团的加速度
+\end{points}
+\[
+ \material\vel\equiv\partial_t\vel+
+ \alert{(\vel\!\cdot\!\nabla)\vel}
+ =-\frac{1}{m}\nabla(V+Q).
+\]
+\begin{points}
+  \item 线性波动方程由此导出非线性动量方程。即使 \(V=0\)，量子势的空间梯度仍能驱动流动
+\end{points}
+\end{frame}
+
+\begin{frame}{双分量波函数与涡量}
+\begin{points}
+  \item 取 \(\boldsymbol\psi=(\psi_+,\psi_-)^{\mathsf T}\)，各分量写为 \(\psi_j=\sqrt{\rho_j}\,e^{\ii S_j/\hbar}\)。广义 Madelung 变换分别叠加密度与动量密度
+\end{points}
+\[
+ \rho=\sum_{j=\pm}|\psi_j|^2,\qquad
+ \flux=\frac{\hbar}{m}\sum_{j=\pm}\operatorname{Im}(\psi_j^*\nabla\psi_j),
+ \qquad \vel=\frac{\flux}{\rho}.
+\]
+\begin{points}
+  \item 令 \(w=\rho_+/\rho\) 为局部密度占比，\(\Delta S=S_+-S_-\)。在两相位光滑处，
+\end{points}
+\[
+ \begin{aligned}
+ \vel&=\frac{1}{m}(\nabla S_-+w\nabla\Delta S),\\
+ \vort=\nabla\times\vel&=\frac{1}{m}\focus{\nabla w\times\nabla\Delta S}.
+ \end{aligned}
+\]
+\begin{points}
+  \item 两分量各自无旋。密度占比与相对相位的梯度不平行时，产生\alert{连续分布的涡量}
+\end{points}
+\end{frame}
+
+\begin{frame}{双分量动量平衡}
+\begin{points}
+  \item 同一位置的两个分量可有不同速度 \(\vel_j=\nabla S_j/m\)。合并动量方程时，速度差产生额外的动量通量
+\end{points}
+\[
+ \begin{aligned}
+ \sum_{j=\pm}\rho_j\vel_j\otimes\vel_j
+   &=\rho\vel\otimes\vel+\focus{\boldsymbol\Pi_{\rm rel}},\\
+ \boldsymbol\Pi_{\rm rel}
+   &=\frac{\rho_+\rho_-}{\rho}
+    (\vel_+-\vel_-)\otimes(\vel_+-\vel_-).
+ \end{aligned}
+\]
+\begin{points}
+  \item 以 \(Q_j=Q[\rho_j]\) 表示各分量的量子势。结合质量守恒，动量平衡为
+\end{points}
+\[
+ \material\vel=-\frac{\nabla V}{m}
+ -\frac{\rho_+\nabla Q_++\rho_-\nabla Q_-}{m\rho}
+ -\frac{1}{\rho}\nabla\!\cdot\boldsymbol\Pi_{\rm rel}.
+\]
+\begin{points}
+  \item 原文将右端写为 \(-\nabla p/\rho-\nabla U_F+\alert{\mathbf f}\)。压强 \(p\)、有效势 \(U_F\) 和附加体力 \(\mathbf f\) 由分量场决定。即使 \(V=0\)，这些力仍可改变涡量并使涡核减弱
+\end{points}
+\end{frame}
+
+\section{量子算法}
+\begin{frame}{振幅编码与初态制备}
+\begin{points}
+  \item \(x,y\) 各用 5 个量子比特。格点 \((x_k,y_\ell)\) 对应计算基态 \(|k+32\ell\rangle\)，其中 \(0\leq k,\ell<32\)
+\end{points}
+\[
+ W_j=\sum_{k,\ell}|\psi_j(x_k,y_\ell,0)|^2,\qquad
+ |\Psi_j(0)\rangle=\frac{1}{\sqrt{W_j}}\sum_{k,\ell}\psi_j(x_k,y_\ell,0)|k+32\ell\rangle .
+\]
+\begin{columns}[c,onlytextwidth]
+\begin{column}{.48\linewidth}
+\begin{points}[.32cm]
+  \item 从全零态独立制备各分量，经典端保留\focus{平方范数 \(W_j\)}，供测量后恢复物理量
+  \item 两个寄存器分别执行量子傅里叶变换（QFT）、波数相移和逆变换。末端读出位置概率与邻点相干性
+\end{points}
+\end{column}
+\begin{column}{.49\linewidth}\centering
+\includegraphics[height=3.6cm]{meng_fig1d.pdf}
+\plotnote{\href{https://doi.org/10.1038/s42005-024-01845-w}{Meng 等，图 1(d)}\quad
+\href{https://creativecommons.org/licenses/by-nc-nd/4.0/}{CC BY-NC-ND 4.0}}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{哈密顿量的谱分解}
+\begin{points}
+  \item 以下取 \(\hbar=m=1,\ V=0\)。周期域上 \(\hat H=-\nabla^2/2\) 在傅里叶基中对角化，两个方向的传播算符对易
+\end{points}
+\[
+ F_\alpha|k\rangle=\frac{1}{\sqrt N}\sum_{q=0}^{N-1}e^{-2\pi\ii kq/N}|q\rangle,
+ \qquad N=2^n,\quad \alpha=x,y .
+\]
+\begin{points}
+  \item 令 \(\hat B_b=(I-Z_b)/2\) 读取从低到高的第 \(b\) 位。最高位取负权，五比特寄存器表示 \(0,\ldots,15,-16,\ldots,-1\)
+\end{points}
+\[
+ \hat k_\alpha=\sum_{b=0}^{n-2}2^b\hat B_b-\focus{2^{n-1}\hat B_{n-1}},
+ \qquad U_\alpha(t)=F_\alpha^\dagger \alert{e^{-\ii t\hat k_\alpha^2/2}} F_\alpha .
+\]
+\begin{points}
+  \item \(\hat k_\alpha^2\) 只含常数项、单比特项和双比特项。相位门与受控相位门施加相移，逆 QFT 恢复位置振幅，合成 \(e^{-\ii\hat Ht}=U_x(t)U_y(t)\)
+\end{points}
+\end{frame}
+
+\begin{frame}{密度与动量密度的测量}
+\begin{points}
+  \item 令 \(p=k+32\ell\) 为格点编号，\(\langle\hat A\rangle_j=\langle\Psi_j(t)|\hat A|\Psi_j(t)\rangle\)。全 \(Z\) 基测量给出格点概率
+\end{points}
+\[
+ \hat P_p=|p\rangle\langle p|,\qquad
+ \rho_p=\sum_j W_j\langle\hat P_p\rangle_j .
+\]
+\begin{points}
+  \item 动量密度依赖邻点相位差。以 \(D_\alpha\) 表示差分矩阵，\(\psi_{j,p}\) 表示格点波函数
+\end{points}
+\[
+ \begin{aligned}
+ \hat J_{\alpha,p}
+  &=\frac{\hat P_p D_\alpha-D_\alpha^\dagger\hat P_p}{2\ii},\\
+ J_{\alpha,p}
+  &=\sum_j W_j\langle\hat J_{\alpha,p}\rangle_j
+    =\sum_j\operatorname{Im}\!\left[\psi_{j,p}^*(D_\alpha\psi_j)_p\right].
+ \end{aligned}
+\]
+\begin{points}
+  \item 按二进制进位长度分组，保留含奇数个 \(Y\) 的 Pauli 串。每个方向需 \(1+2+4+8+16=31\) 组，计入密度后每个分量共需\alert{63 组测量基}
+\end{points}
+\end{frame}
+
+\begin{frame}{电路模拟与流场重建}
+\begin{points}[.30cm]
+  \item 原文在十比特超导芯片上对每个测量基采样 \(10^5\) 次，独立重复五次。作者另提供理想数值解，作为芯片实测与电路复现的共同参照
+  \item 本组用 Qiskit 执行 OpenQASM 电路。改良的 \texttt{qasm\_flow} 直接计算相邻振幅的相干项，或按各基底的概率分布\focus{模拟有限次测量}
+\end{points}
+\[
+ \vel=\frac{\flux}{\rho}\quad(\rho>0),\qquad
+ \omega_z=D_xu_y-D_yu_x,\qquad
+ \theta=D_xu_x+D_yu_y .
+\]
+\begin{points}[.27cm]
+  \item 前两例沿用公开动量算符，内点取中心差分、端点取单边差分。拓展算例在全域取周期中心差分
+  \item \alert{精确 QASM} 指从电路末态直接计算期望值。有限采样只引入计数波动，两种本地模拟均保留电路综合产生的近似误差
+\end{points}
+\end{frame}
+
+\section{二维发散势流}
+\begin{frame}{二维发散势流的初态}
+\begin{points}
+  \item 流体以 \(\vel_0=(1,0)\) 沿 \(x\) 方向运动。按作者公开的高斯密度取平方根，振幅包络为 \(e^{-y^2/2}\)，线性相位给出流向速度
+\end{points}
+\[
+ \rho_0=\frac{e^{-y^2}}{\mathcal Z},\qquad
+ \psi_0=\frac{e^{-y^2/2}e^{\ii x}}{\sqrt{\mathcal Z}},\qquad
+ \mathcal Z=\sum_{k,\ell}e^{-y_\ell^2}.
+\]
+\begin{points}
+  \item 作者用 CPFlow 综合单比特门与近邻 CZ 门，初态制备深度为 13。本组从全零态分别执行三个目标时刻的公开电路
+  \item 在周期接缝以外，高斯包络对应的初始量子势和横向加速度为
+\end{points}
+\[
+ Q_0=-\frac{\partial_y^2\sqrt{\rho_0}}{2\sqrt{\rho_0}}
+     =\frac{1-y^2}{2},\qquad
+ \left.\material u_y\right|_{t=0}=-\partial_y Q_0=\alert{y}.
+\]
+\begin{points}
+  \item 初始 \(J_y=0\)，中心线上下两侧的加速度方向相反，高密度带随之展宽
+\end{points}
+\end{frame}
+
+\begin{frame}[t]{二维发散势流}
+\begin{points}[.08cm]
+  \item 两组流线均从平行转为向两侧张开，芯片实测的密度带沿流向出现起伏
+  \item 至 \(t=\pi/2\)，无噪声电路的密度峰值\alert{降低约 \(47\%\)}，格点密度之和仍为 1
+\end{points}
+\resultplot{5.46cm}{diverging_projection.pdf}{上排为本组电路模拟，下排为原文芯片实测。底色表示密度，箭头表示动量方向}
+\end{frame}
+
+\begin{frame}[t]{二维发散势流}
+\begin{points}[.08cm]
+  \item 沿 \(x\) 平均后，密度与纵向动量的峰值同步降低，剖面逐渐展宽
+  \item 横向动量在中心线上下形成\alert{一正一负两个峰}，芯片实测也能分辨向外输运
+\end{points}
+\resultplot{5.47cm}{mean_profiles.pdf}{横轴为 \(y\)，纵轴单位为 \(10^{-3}\)。芯片误差棒为五次实验各自取流向平均后的样本标准差}
+\end{frame}
+
+% \begin{frame}[t]{发散势流的逐点误差}
+% \begin{points}
+%   \item 合并三个时刻的 3072 对格点数据，计算芯片实测与作者理想解的 Pearson 相关系数。横向动量信号较弱，相关系数仅为 \alert{\(0.607\)}
+%   \item 本组无噪声电路相对理想解的最大密度误差，占各时刻理想密度峰值的 \(0.33\%\)、\(0.42\%\) 和 \(0.78\%\)
+% \end{points}
+% \resultplot{4.39cm}{../article/figures/diverging_scatter.pdf}{横轴为作者理想解，纵轴为芯片实测。虚线表示两者相等，亮色表示散点密集}
+% \end{frame}
+
+\section{二维衰减涡}
+\begin{frame}{二维衰减涡的初态}
+\begin{points}
+  \item 令 \(r,\varphi\) 为极径和极角，\(f=e^{-(r/3)^4}\)。两分量逐点归一化，初始密度为 1
+\end{points}
+\[
+ a=\frac{2(x+\ii y)f}{1+r^2},\qquad
+ b=\frac{\ii(1+r^2-2f)}{1+r^2},\qquad
+ \binom{\psi_+}{\psi_-}_{t=0}=\frac{1}{\sqrt{|a|^2+|b|^4}}\binom{a}{b^2}.
+\]
+\begin{points}
+  \item 正分量相位为 \(\varphi\)，负分量为实数。局部占比 \(w=|\psi_+(0)|^2\) 的径向变化产生涡量
+\end{points}
+\[
+ \vel_0=w\nabla\varphi=\frac{w}{r}\mathbf e_\varphi,\qquad
+ \focus{\omega_{z,0}=\frac{1}{r}\frac{\mathrm dw}{\mathrm dr}}\quad (r>0).
+\]
+\begin{points}
+  \item 两分量独立制备，CPFlow 制备深度分别为 23 和 27。每个时刻按全网格权重 \(W_\pm=\sum_{k,\ell}|\psi_\pm(0)|^2\) 合并两条电路的读数，占比分别为 \(40.4\%\) 和 \(59.6\%\)
+\end{points}
+\medskip
+\plotnote{复现采用与公开理想场相符的 \(2f\) 项，原文正文中 \(b\) 的分子写作 \(\ii(1+r^2-f)\)}
+\end{frame}
+
+\begin{frame}[t]{二维衰减涡}
+\begin{points}[.08cm]
+  \item 初始流线近似同心圆，随后逐渐呈螺旋形。实测流线在涡核外围起伏更强
+  \item 涡量色标上限为 5，\focus{径向平均剖面}可分辨高涡量区的强度变化
+\end{points}
+\resultplot{5.46cm}{vortex_projection.pdf}{上排为本组无噪声电路模拟，下排为原文芯片实测。底色为涡量，流线深浅表示速率}
+\end{frame}
+
+\begin{frame}[t]{二维衰减涡}
+\begin{points}
+  \item 以计算域中心为圆心，按 \(\pi/20\) 的宽度划分环带，对环带内的格点涡量取平均
+  \item 从 \(t=0\) 到 \(t=\pi/2\)，无噪声电路的径向峰值由 \(12.17\) 降至 \(6.18\)，降幅约 \alert{\(49\%\)}。同期理想解由 \(8.51\) 降至 \(7.89\)，降幅约 \focus{\(7\%\)}
+\end{points}
+\resultplot{4.49cm}{vortex_profiles.pdf}{曲线为本组模拟和作者理想解。绿点与误差棒为五次芯片实验的均值与样本标准差}
+\end{frame}
+
+\begin{frame}{涡核峰值与全场误差}
+\begin{points}
+  \item 全场误差按 1024 个格点计算。初始涡量的相关系数达 \(0.969\)，电路却已\alert{高估峰值}
+\end{points}
+\begin{numbers}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+ &\multicolumn{3}{c}{径向平均涡量峰值}&\multicolumn{2}{c}{模拟相对理想解的全场指标}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+\(t\)&无噪声模拟&理想解&芯片实测& Pearson \(r\)&均方根误差\\
+\midrule
+\(0\)&12.17&8.51&7.21&0.969&0.245\\
+\(\pi/4\)&9.80&8.34&2.21&0.971&0.227\\
+\(\pi/2\)&6.18&7.89&2.25&0.897&0.277\\
+\bottomrule
+\end{tabular}
+\end{numbers}
+\begin{points}
+  \item 初态制备偏差会传递至速度。由 \(\delta\vel\simeq(\delta\flux-\vel\,\delta\rho)/\rho\)，低密度区对误差尤其敏感，差分求涡量还会放大局部波动
+  \item 芯片列取五次实验平均剖面的峰值。原文指出，涡心偏移和含噪求导均会影响峰值
+\end{points}
+\end{frame}
+
+\section{Beltrami 初态的可压缩演化}
+\begin{frame}{Beltrami 条件与可压缩性}
+\begin{points}
+  \item Beltrami 场的速度与涡量平行。对常数特征值 \(\lambda\ne0\)，取散度立即得到
+\end{points}
+\[
+ \nabla\times\vel=\lambda\vel
+ \quad\Longrightarrow\quad
+ 0=\nabla\!\cdot(\nabla\times\vel)=\lambda\nabla\!\cdot\vel .
+\]
+\begin{points}
+  \item 纯平面流的涡量垂直于速度平面。为构造非零 Beltrami 场，保留面外速度 \(u_z\)，同时令所有流体变量满足 \(\partial_z=0\)
+\end{points}
+\[
+ \vel=(u_x,u_y,u_z),\qquad
+ \vort=(\partial_yu_z,-\partial_xu_z,\partial_xu_y-\partial_yu_x).
+\]
+\begin{points}
+  \item 本组仅在\alert{初始时刻}施加 \(\lambda=1\) 的条件。随后允许散度偏离零，并分别检验速度与涡量的幅值和方向关系
+\end{points}
+\end{frame}
+
+\begin{frame}{四分量初态的构造}
+\begin{points}
+  \item 以 \(a=0.35\) 控制两对反向行波的振幅差，以 \(g=1+0.15\cos x\cos y\) 调制密度
+\end{points}
+\[
+ \psi_{y\pm}(0)=g(1\pm a\cos x)e^{\pm\ii y},\qquad
+ \psi_{z\pm}(0)=g(1\mp a\sin x)e^{\pm\ii z}.
+\]
+\begin{points}
+  \item 每对行波的密度之和决定总密度，密度之差给出相应方向的动量密度
+\end{points}
+\[
+ \begin{aligned}
+ \rho_0&=g^2[4+2a^2(\cos^2 x+\sin^2 x)]=(4+2a^2)g^2,\\
+ \flux_0&=4ag^2(0,\cos x,-\sin x),\\
+ \vel_0&=\frac{\flux_0}{\rho_0}=\frac{4a}{4+2a^2}(0,\cos x,-\sin x)
+         =\focus{\nabla\times\vel_0}.
+ \end{aligned}
+\]
+\begin{points}
+  \item 因子 \(g^2\) 在速度比值中相消，初始密度沿两个方向变化，速度仍严格满足 Beltrami 条件
+\end{points}
+\end{frame}
+
+\begin{frame}{低秩初态制备}
+\begin{points}
+  \item 对每个分量取 \(\psi_j=\phi_j(x,y,t)e^{\ii k_{z,j}z}\)。初始平面振幅为可分离函数与 \(1+0.15\cos x\cos y\) 的乘积，故其矩阵秩至多为 2
+  \item 将归一化振幅矩阵作奇异值分解。两个寄存器的 Schmidt 系数为 \(s_0,s_1\)，满足 \(s_0^2+s_1^2=1\)
+\end{points}
+\[
+ \begin{aligned}
+ |00\rangle
+  &\xrightarrow{R_y(2\arctan(s_1/s_0)),\ \mathrm{CNOT}}
+       s_0|00\rangle+s_1|11\rangle,\\
+ |\Phi_j\rangle
+  &=s_0|X_0\rangle|Y_0\rangle+s_1|X_1\rangle|Y_1\rangle .
+ \end{aligned}
+\]
+\begin{points}
+  \item 对两个五比特寄存器分别施加等距映射，将标签态变成对应的奇异向量。四个分量各演化到三个目标时刻，共生成\focus{12 条十比特电路}
+\end{points}
+\end{frame}
+
+\begin{frame}{面外速度与经典参考解}
+\begin{points}
+  \item 四个分量的 \(k_{z,j}\) 依次为 \(0,0,+1,-1\)。面外动能只引入分量整体相位，利用全 \(Z\) 基测得的格点概率 \(p_j\) 即可恢复面外速度
+\end{points}
+\[
+ J_z=\sum_j k_{z,j}W_jp_j=W_{z+}p_{z+}-W_{z-}p_{z-},
+ \qquad \focus{u_z=J_z/\rho}.
+\]
+\begin{points}
+  \item 经典 FFT 从相同的四个平面振幅出发。以 \(\mathcal F\) 表示二维离散傅里叶变换，去掉各自的整体相位后，
+\end{points}
+\[
+ \phi_j^{\rm FFT}(t)=\mathcal F^{-1}\!\left[
+ e^{-\ii t(k_x^2+k_y^2)/2}\mathcal F[\phi_j(0)]\right].
+\]
+\begin{points}
+  \item 两种方法共用周期中心差分和物理权重。三个时刻内，精确 QASM 与 FFT 的速度分量最大绝对差约为 \alert{\(2.3\times10^{-9}\)}
+\end{points}
+\end{frame}
+
+\begin{frame}[t]{Beltrami 初态的可压缩演化}
+\begin{points}[.08cm]
+  \item 由 \(\mathrm D\rho/\mathrm Dt=-\rho\theta\)，负散度对应压缩，正散度对应膨胀
+  \item \(t=\pi/4\) 时，两种方法给出相同的压缩区与膨胀区，散度均方根为 \alert{\(0.127\)}
+\end{points}
+\resultplot{5.47cm}{beltrami_fields.pdf}{上排为经典 FFT，下排为精确 QASM。底色为散度，黑线为归一化密度 \(0.85,1,1.15\) 的等值线}
+\end{frame}
+
+\begin{frame}{Beltrami 条件的偏离}
+\begin{points}
+  \item 用差分涡量 \(\vort_h\) 计算全场残差。\(R_B\) 检验 \(\vort=\vel\)，\(R_\times\) 只衡量方向偏离
+\end{points}
+\[
+ R_B=\frac{\|\vort_h-\vel\|_2}{\|\vel\|_2},\qquad
+ R_\times=\frac{\|\vort_h\times\vel\|_2}{\big\|\,|\vort_h|\,|\vel|\,\big\|_2}.
+\]
+\begin{numbers}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+\(t\) & \(\|\rho-\rho_0\|_2/\|\rho_0\|_2\) & \(\rms(\theta)\) & \(R_B\) & \(R_\times\)\\
+\midrule
+\(0\)&\(<10^{-8}\)&\(4.16\times10^{-4}\)&0.0092&0.0047\\
+\(\pi/4\)&\(6.49\%\)&0.127&0.313&\alert{0.226}\\
+\(\pi/2\)&\(15.17\%\)&0.0706&0.220&0.168\\
+\bottomrule
+\end{tabular}
+\end{numbers}
+\begin{points}
+  \item 精确 QASM 与 FFT 在表中精度下一致。初始小残差来自离散化。至 \(\pi/4\)，速度与涡量已不再平行。此后散度减小，密度相对初态的变化仍在增大
+\end{points}
+\end{frame}
+
+
+\begin{frame}[t]{面内流线与有限采样}
+\begin{points}[.08cm]
+  \item \(t=\pi/4\) 时，FFT 与精确 QASM 均出现成对的涡结构。
+  \item 每基采样由 \(10^5\) 增至 \(10^6\) 次后，流线的局部起伏减弱，主要涡结构更清晰
+\end{points}
+\resultplot{5.55cm}{streamline_comparison.pdf}{左侧为 FFT 与精确 QASM，右侧为两档模拟采样。横纵轴为 \(x,y\)，底色为相对初始均值的密度}
+\end{frame}
+
+\begin{frame}[t]{面外速度剖面}
+\begin{points}
+  \item FFT 与精确 QASM 的剖面重合，\(\max_x|\langle u_z\rangle_y|\) 由 \(0.330\) 降至 \(0.233\)
+  \item 沿 \(y\) 取平均后，每基 \(10^5\) 和 \(10^6\) 次采样均能分辨\focus{面外速度幅值的衰减}
+\end{points}
+\resultplot{4.45cm}{beltrami_uz_profiles.pdf}{每个 \(x\) 处对 32 个格点取平均。虚线为 FFT，圆圈为精确 QASM，实点和加号为模拟采样}
+\end{frame}
+
+\begin{frame}{有限采样误差}
+\begin{points}
+  \item 以全部 \(M=1024\) 个格点计算 \(\err(f)=\|f-f_{\rm ref}\|_2/\sqrt M\)。面外速度以 FFT 为基准，散度以精确 QASM 为基准
+\end{points}
+\begin{numbers}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{\(\err(u_z)\)} & \multicolumn{2}{c}{\(\err(\theta)\)} & 精确 QASM\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ \(t\) & \(10^5\) 次 & \(10^6\) 次 & \(10^5\) 次 & \(10^6\) 次 & \(\rms(\theta)\)\\
+\midrule
+ \(0\)&0.0340&0.0107&0.674&0.212&0.000416\\
+ \(\pi/4\)&0.0354&\focus{0.0113}&0.645&\alert{0.217}&0.127\\
+ \(\pi/2\)&0.0352&0.0109&0.664&0.215&0.0706\\
+\bottomrule
+\end{tabular}
+\end{numbers}
+\begin{points}
+  \item 各时刻每档独立模拟一次。采样增加十倍，\(u_z\) 误差均约降至原来的三分之一
+  \item 差分放大局部波动。百万次采样下，散度误差仍高于精确散度的均方根
+\end{points}
+\end{frame}
+
+\section{讨论与展望}
+\begin{frame}{计算复杂度与适用范围}
+\begin{points}[.35cm]
+  \item 每个方向用 \(n\) 个量子比特，格点数 \(M=2^{2n}\)。对单个分量和目标时刻，二维谱传播的主要开销为
+\end{points}
+\[
+ \underbrace{O(n^2)}_{\text{QFT 与相位门的逻辑门数}}\qquad
+ \underbrace{O(M\log M)}_{\text{经典 FFT 运算量}}\qquad
+ \underbrace{O(M)}_{\text{全场输出规模}} .
+\]
+\begin{points}[.30cm]
+  \item 通用振幅制备可用 \(O(M)\) 个门。四分量算例每基采样 \(10^6\) 次，每个时刻共需 \(4\times63\times10^6\) 次测量，\alert{端到端代价取决于制备和读出}
+  \item 周期边界使自由传播可在傅里叶基中对角化。一般 Navier--Stokes 流动还需处理指定黏性应力、外力及固壁条件，波函数方程可能随之变为非线性
+\end{points}
+\end{frame}
+
+\begin{frame}{总结与展望}
+\begin{points}[.38cm]
+  \item 单分量的相位梯度描述无旋运动，双分量的\focus{密度占比与相对相位}共同决定涡量。线性波函数演化由此产生非线性流体运动
+  \item 芯片实测能分辨势流的横向输运。本组无噪声电路恢复了涡核位置，但径向涡量峰值的降幅高于理想解
+  \item 四分量拓展在二维网格上恢复了面外速度。初始 Beltrami 关系随演化偏离，\alert{平均剖面吻合时，局部散度仍可能受采样噪声主导}
+\end{points}
+\end{frame}
+\end{document}

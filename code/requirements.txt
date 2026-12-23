@@ -1,0 +1,6 @@
+# Shared dependencies. Install via a case requirement file for repeatable sampling.
+numpy>=2.4,<3
+qiskit==2.6.3
+matplotlib==3.11.2
+openpyxl==3.1.5
+scipy>=1.17,<2
